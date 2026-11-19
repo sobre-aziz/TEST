@@ -1,0 +1,193 @@
+const { JSDOM } = require("jsdom");
+const fs = require("fs");
+const path = require("path");
+
+const root = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+
+const dom = new JSDOM(html, { url: "http://localhost/index.html", runScripts: "outside-only", pretendToBeVisual: true });
+const { window } = dom;
+
+// ---- shims ----
+window.crypto.subtle = require("crypto").webcrypto.subtle;
+window.matchMedia = () => ({ matches: false, addListener: () => {} });
+Object.defineProperty(window.HTMLElement.prototype, "scrollTop", { value: 0 });
+
+class LocalStorage {
+  constructor() { this.m = new Map(); this.sobre = {}; }
+  getItem(k) { return k in this.sobre ? this.sobre[k] : this.m.has(k) ? this.m.get(k) : null; }
+  setItem(k, v) { this.sobre[k] = String(v); }
+  removeItem(k) { delete this.sobre[k]; this.m.delete(k); }
+}
+window.localStorage = new LocalStorage();
+
+const scripts = ["js/store.js", "js/ui.js", "js/router.js", ...fs.readdirSync(path.join(root, "js/pages")).sort().map(f => `js/pages/${f}`), "js/app.js"];
+const all = scripts.map(s => fs.readFileSync(path.join(root, s), "utf8")).join("\n;\n");
+try { dom.window.eval(all); } catch (e) { console.error("EVAL FAIL: " + e.message); process.exit(1); }
+window.eval = () => {};
+
+const { localStorage: LS, document } = window;
+
+const check = (cond, msg) => { if (!cond) { console.error("✗ " + msg); process.exitCode = 1; } else console.log("✓ " + msg); };
+
+// ---- helpers ----
+function go(hash) {
+  window.location.hash = hash;
+  window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+}
+function click(el) { el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true })); }
+function submit(form) { form.dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true })); }
+function input(form, name, value) { const el = form.querySelector(`[name="${name}"]`); el.value = value; return el; }
+function select(name, value, scope = document) {
+  const el = scope.querySelector(`select[name="${name}"]`);
+  el.value = value; el.dispatchEvent(new window.Event("change", { bubbles: true }));
+  return el;
+}
+
+(async () => {
+  await lsleep(30);
+
+  // 1. Landing publique
+  check(window.document.querySelector(".hero h1").textContent.includes("Vos projets IA méritent"), "landing affichée (h1)");
+  check(!!window.document.querySelector('a[href="#/inscription"]'), "CTA inscription présent");
+
+  // 2. Inscription
+  go("#/inscription");
+  const form = window.document.getElementById("register-form");
+  check(!!form, "formulaire d'inscription rendu");
+  input(form, "company", "Test SARL");
+  select("sector", "Commerce / distribution", form);
+  input(form, "location", "Nantes");
+  select("size", "10 à 49 salariés", form);
+  select("role", "Direction générale", form);
+  input(form, "email", "test@example.fr");
+  input(form, "password", "motdepasse123");
+  input(form, "password2", "motdepasse123");
+  form.querySelector('input[name="maturity"]').checked = true;
+  form.querySelector('input[name="maturity"]').dispatchEvent(new window.Event("change", { bubbles: true }));
+  submit(form);
+  await lsleep(40);
+  const acc = JSON.parse(LS.getItem("sobre.accounts.v1")).find(a => a.email === "test@example.fr");
+  check(!!acc && !acc.passHash.startsWith("motdepasse"), "compte créé, mot de passe non stocké en clair (hashé)");
+  check(window.location.hash.includes("/diagnostic"), "redirigé vers le diagnostic");
+
+  // 3. Diagnostic — 6 étapes
+  for (let i = 0; i < 5; i++) {
+    const card = window.document.querySelector(".diag-card");
+    check(!!card, `question ${i + 1} rendue`);
+    const first = card.querySelector(".choice input");
+    first.checked = true;
+    first.dispatchEvent(new window.Event("change", { bubbles: true }));
+    click(window.document.getElementById("diag-next"));
+    await lsleep(20);
+  }
+  const lastCard = window.document.querySelector(".diag-card");
+  const lastOpt = lastCard.querySelector(".choice input");
+  lastOpt.checked = true; lastOpt.dispatchEvent(new window.Event("change", { bubbles: true }));
+  click(window.document.getElementById("diag-next"));
+  await lsleep(40);
+  check(window.document.body.textContent.includes("Synthèse de votre diagnostic"), "synthèse affichée après le diagnostic");
+  const acc2 = JSON.parse(LS.getItem("sobre.accounts.v1")).find(a => a.email === "test@example.fr");
+  check(acc2.diagnostic && acc2.diagnostic.done === true, "diagnostic enregistré sur le compte");
+
+  // 4. Tableau de bord
+  go("#/tableau-de-bord");
+  await lsleep(30);
+  const body = window.document.body.textContent;
+  check(body.includes("Tableau de bord") && body.includes("0") && body.includes("Aucun projet pour le moment"), "tableau de bord avec état vide");
+  check(body.includes("Votre prochaine étape"), "bloc prochaine étape présent");
+
+  // 5. Création d'un projet
+  go("#/mes-projets");
+  await lsleep(30);
+  click(window.document.getElementById("btn-new"));
+  const pf = window.document.getElementById("project-form");
+  check(!!pf, "modale de création projet ouverte");
+  input(pf, "name", "Projet de test IA");
+  select("status", "À prioriser", pf);
+  submit(pf);
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Projet de test IA"), "projet visible dans la liste");
+
+  // recherche + filtre
+  const search = window.document.getElementById("search");
+  search.value = "inexistant";
+  search.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Aucun projet ne correspond"), "recherche : état vide géré");
+  search.value = "test";
+  search.dispatchEvent(new window.Event("input", { bubbles: true }));
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Projet de test IA"), "recherche retrouve le projet");
+
+  // notation (priorisation)
+  const prioBtn = window.document.querySelector("[data-score]");
+  click(prioBtn);
+  await lsleep(30);
+  const sf = window.document.getElementById("scores-form");
+  ["strategic", "benefit", "cost", "ease"].forEach(k => {
+    const r = sf.querySelector(`input[name="${k}"][value="4"]`);
+    r.checked = true; r.dispatchEvent(new window.Event("change", { bubbles: true }));
+  });
+  submit(sf);
+  await lsleep(30);
+  check(window.document.body.textContent.includes("4.0"), "score de priorisation calculé et affiché");
+
+  // vue comparaison
+  go("#/mes-projets/comparer");
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Score moyen (sur 5)"), "vue comparaison remplie");
+
+  // 6. Suivi
+  go("#/suivi");
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Vue d'ensemble"), "page suivi + visualisation");
+  // ouvrir le détail du projet du compte courant
+  const projId = JSON.parse(LS.getItem(`sobre.projects.${acc2.id}`))[0].id;
+  go("#/suivi/" + projId);
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Historique des étapes"), "détail projet : historique affiché");
+
+  // ajouter une dépense + changer statut
+  click(window.document.getElementById("add-expense"));
+  await lsleep(20);
+  const ef = window.document.getElementById("item-form");
+  input(ef, "label", "Acompte");
+  ef.querySelector('[name="type"]').value = "réel";
+  input(ef, "amount", "1500");
+  submit(ef);
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Acompte"), "dépense ajoutée au suivi");
+
+  const sc = window.document.getElementById("status-change");
+  sc.value = "En cours";
+  sc.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await lsleep(30);
+  const upd = JSON.parse(LS.getItem(`sobre.projects.${acc2.id}`))[0];
+  check(upd.status === "En cours" && upd.history.some(h => h.text.includes("Statut changé")), "changement de statut + trace d'historique");
+
+  // 7. Déconnexion puis login demo
+  go("#/deconnexion");
+  await lsleep(30);
+  check(!LS.getItem("sobre.session.v1"), "déconnexion (session effacée)");
+  go("#/connexion");
+  await lsleep(30);
+  const lf = window.document.getElementById("login-form");
+  input(lf, "email", "demo@sobre.fr");
+  input(lf, "password", "demo1234");
+  submit(lf);
+  await lsleep(60);
+  const demoAcc = JSON.parse(LS.getItem("sobre.accounts.v1")).find(a => a.id === "demo");
+  check(demoAcc && !!demoAcc.passHash, "compte démo : hash de mot de passe initialisé");
+  check(window.location.hash.includes("tableau-de-bord"), "connexion démo réussie");
+  const demoProjects = JSON.parse(LS.getItem("sobre.projects.demo"));
+  check(Array.isArray(demoProjects) && demoProjects.length === 3, "3 projets fictifs préremplis pour la démo");
+  check(window.document.body.textContent.includes("Compte de démonstration") || window.document.body.textContent.includes("données fictives"), "mention données fictives visible");
+  go("#/mes-projets/comparer");
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Assistant IA pour le service client"), "comparaison démo : projets visibles");
+
+  console.log(process.exitCode ? "SMOKE TEST: ÉCHECS" : "SMOKE TEST: TOUT EST OK");
+})();
+
+function lsleep(ms) { return new Promise(r => setTimeout(r, ms)); }
