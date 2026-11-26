@@ -87,6 +87,8 @@ function select(name, value, scope = document) {
   click(window.document.getElementById("diag-next"));
   await lsleep(40);
   check(window.document.body.textContent.includes("Synthèse de votre diagnostic"), "synthèse affichée après le diagnostic");
+  check(!!window.document.getElementById("print-synthese"), "bouton imprimer / PDF présent sur la synthèse");
+  check(window.document.body.textContent.includes("Synthèse du diagnostic IA"), "en-tête imprimable (entreprise + date) présent");
   const acc2 = JSON.parse(LS.getItem("sobre.accounts.v1")).find(a => a.email === "test@example.fr");
   check(acc2.diagnostic && acc2.diagnostic.done === true, "diagnostic enregistré sur le compte");
 

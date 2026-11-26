@@ -95,10 +95,19 @@ const DiagnosticPage = (() => {
     <li>Quelle que soit votre situation, gardez une règle simple : <strong>un projet = un problème précis + un objectif mesurable</strong>.</li>
   </ul>
 
+  <div class="print-only" style="margin:0 0 16px;padding-bottom:12px;border-bottom:2px solid var(--ink)">
+    <div style="font-weight:800;letter-spacing:.14em">SOBRE</div>
+    <div style="font-weight:700;font-size:16px;margin:4px 0">Synthèse du diagnostic IA</div>
+    <div style="font-size:13px">Entreprise : <strong>${esc(acc.company)}</strong> — ${esc(acc.sector || "secteur non précisé")}, ${esc(acc.location || "")}</div>
+    <div style="font-size:13px">Éditeur : ${esc(acc.role || "—")} · Date du document : ${new Date().toLocaleDateString("fr-FR")}</div>
+  </div>
+
   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
     <a class="btn btn-accent" href="#/tableau-de-bord">Aller à mon tableau de bord</a>
     <a class="btn btn-outline" href="#/mes-projets">Créer mon premier projet</a>
+    <button class="btn btn-outline" id="print-synthese">🖨 Imprimer / Enregistrer en PDF</button>
   </div>
+  <div class="notice" style="margin-top:14px"><span>Astuce : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme destination pour obtenir un document partageable par e-mail.</span></div>
 </div>`;
   }
 
@@ -152,6 +161,9 @@ const DiagnosticPage = (() => {
           save(vals);
         });
       });
+
+      const printBtn = document.getElementById("print-synthese");
+      if (printBtn) printBtn.onclick = () => window.print();
 
       const next = document.getElementById("diag-next");
       if (!next) return;
