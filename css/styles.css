@@ -242,3 +242,15 @@ footer.site .cols { display: flex; gap: 48px; flex-wrap: wrap; justify-content: 
 @media (max-width: 420px) {
   .grid.cols-4, .grid.cols-3 { grid-template-columns: 1fr; }
 }
+
+/* ---------- Impression / export PDF ---------- */
+.print-only { display: none; }
+@media print {
+  body { background: #fff; font-size: 13px; }
+  .sidebar, .main-header, .topbar, .btn, .notice, #toast-wrap,
+  .modal-backdrop, .diag-nav { display: none !important; }
+  .print-only { display: block !important; }
+  .card { box-shadow: none; border: 1px solid #C9CFDA; break-inside: avoid; }
+  .content { padding: 0; }
+  a[href]:after { content: none !important; }
+}
