@@ -34,14 +34,8 @@ function AppShell(title, subtitle, active, contentHtml) {
   Store.seedDemo();
 
   Router.register("", () => PublicPage.landing());
-  Router.register("mentions-legales", () => PublicPage.legalPage("Mentions légales",
-    `<p><strong>Sobre</strong> — plateforme d'orientation et de pilotage des projets d'intelligence artificielle des PME (version bêta).</p>
-     <p>Sobre est un intermédiaire indépendant qui facilite le parcours des PME. La plateforme ne remplace pas les experts techniques, financiers ou juridiques.</p>
-     <p>Cette version bêta fonctionne sans serveur : les données saisies sont enregistrées localement dans votre navigateur et ne sont ni synchronisées ni hébergées.</p>`));
-  Router.register("confidentialite", () => PublicPage.legalPage("Confidentialité",
-    `<p>Dans cette version bêta, toutes les informations (profil, diagnostic, projets, suivi) sont stockées <strong>uniquement dans le stockage local de votre navigateur</strong>.</p>
-     <p>Aucune donnée n'est transmise à un serveur, à un tiers ou à un prestataire. Les mots de passe ne sont jamais stockés en clair : ils sont hachés (SHA-256 avec sel) avant enregistrement local.</p>
-     <p>Ce stockage local ne doit pas être considéré comme une solution sécurisée ou sauvegardée : videz le stockage du navigateur pour effacer toutes les données.</p>`));
+  Router.register("mentions-legales", () => PublicPage.mentions());
+  Router.register("confidentialite", () => PublicPage.confidentialite());
 
   Router.register("inscription", () => AuthPage.register(), { auth: false });
   Router.register("connexion", () => AuthPage.login(), { auth: false });

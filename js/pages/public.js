@@ -1,134 +1,186 @@
 "use strict";
 
+/* =========================================================================
+ * Sobre — site vitrine (page d'accueil publique).
+ * Règles d'honnêteté : aucun chiffre non sourcé, aucun témoignage,
+ * aucun client/partenaire inventé. Mettre à jour CONTACT_EMAIL et
+ * NB_ENTRETIENS ci-dessous — ce sont les seules valeurs à maintenir.
+ * ========================================================================= */
+const VITRINE = {
+  contactEmail: "contact@sobre.example",   // ⚠️ à remplacer par l'adresse réelle
+  nbEntretiens: 0,                         // ⚠️ à mettre à jour au fil des entretiens
+  statut: "Projet en phase de test, décembre 2026",
+  versionSite: "version 1 du site"
+};
+
 const PublicPage = (() => {
   function topbar(loggedIn) {
     return `
 <header class="topbar"><div class="container inner">
   <a href="#/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">
-    <span class="sidebar-brand-logo" style="width:32px;height:32px;border-radius:9px;background:var(--ink);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;font-size:15px">S</span>
-    <span style="font-weight:700;letter-spacing:.14em;font-size:17px">SOBRE</span>
+    <span style="font-weight:700;letter-spacing:.14em;font-size:17px">Sobre</span>
   </a>
-  <nav style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <a class="btn btn-ghost btn-sm" href="#/orientation">Découvrir</a>
-    ${loggedIn
-      ? `<a class="btn btn-primary btn-sm" href="#/tableau-de-bord">Mon espace</a>`
-      : `<a class="btn btn-ghost btn-sm" href="#/connexion">Se connecter</a>
-         <a class="btn btn-accent btn-sm" href="#/inscription">Commencer mon diagnostic</a>`}
+  <nav style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+    <a class="btn btn-ghost btn-sm" href="#constat">Le constat</a>
+    <a class="btn btn-ghost btn-sm" href="#prototype">Le prototype</a>
+    <a class="btn btn-primary btn-sm" href="mailto:${VITRINE.contactEmail}">Discuter du projet</a>
   </nav>
 </div></header>`;
   }
 
+  function wireframe(inner, caption) {
+    return `<div><div class="wire">${inner}</div><div class="wire-caption">${caption}</div></div>`;
+  }
+
   return {
     landing() {
-      const logged = !!Store.currentAccount();
+      const mailto = `mailto:${VITRINE.contactEmail}`;
       return `
-${topbar(logged)}
+${topbar(!!Store.currentAccount())}
 
-<section class="hero"><div class="container">
-  <h1>Vos projets IA méritent<br>une direction claire.</h1>
-  <p class="sub">Identifiez vos opportunités, trouvez les bons accompagnements et pilotez vos projets d'intelligence artificielle depuis un seul espace.</p>
-  <div class="hero-cta">
-    <a class="btn btn-primary" href="#/orientation">Découvrir Sobre</a>
-    <a class="btn btn-outline" href="#${logged ? "/diagnostic" : "/inscription"}">Commencer mon diagnostic</a>
+<!-- 1. En-tête + promesse -->
+<section class="hero" id="top"><div class="container">
+  <p class="pillar-num" style="margin-bottom:14px">Accompagnement des PME françaises vers l'intelligence artificielle</p>
+  <h1>L'espace où une PME comprend ses besoins en IA, priorise ses projets, trouve les bons accompagnements, puis suit ses dépenses et ses résultats.</h1>
+  <div class="hero-cta" style="margin-top:26px">
+    <a class="btn btn-primary" href="${mailto}">Discuter du projet</a>
+  </div>
+  <p class="hint" style="margin-top:16px">Un e-mail suffit : ${VITRINE.contactEmail}</p>
+</div></section>
+
+<!-- 2. Le constat -->
+<section class="section alt" id="constat"><div class="container">
+  <h2>Le constat</h2>
+  <p class="lead">Deux situations reviennent systématiquement chez les PME qui s'intéressent à l'IA.</p>
+  <div class="grid cols-2">
+    <div class="card contrast-card">
+      <h3>Celles qui commencent</h3>
+      <p class="hint">Elles sentent l'opportunité mais ne savent ni identifier leurs besoins réels, ni s'y retrouver dans un écosystème d'accompagnement dense et opaque : qui contacter, pour quoi, à quelles conditions ?</p>
+    </div>
+    <div class="card contrast-card">
+      <h3>Celles qui avancent déjà</h3>
+      <p class="hint">Elles ont lancé des initiatives, mais en ordre dispersé : pas de priorisation argumentée, pas de suivi des dépenses ni des résultats. Difficile de savoir ce qui marche et ce qui mérite d'être poursuivi.</p>
+    </div>
   </div>
 </div></section>
 
-<section class="section alt"><div class="container">
-  <h2>Trois piliers, un parcours guidé</h2>
-  <p class="lead">Sobre est un intermédiaire indépendant qui facilite le parcours des PME, du premier questionnement jusqu'au suivi des résultats.</p>
+<!-- 3. La méthode -->
+<section class="section"><div class="container">
+  <h2>La méthode</h2>
+  <p class="lead">Trois missions, dans cet ordre, avec à chacune une sortie concrète.</p>
   <div class="grid cols-3">
     <div class="card">
-      <div class="pillar-num">Pilier 01</div>
-      <h3>Comprendre et structurer</h3>
-      <p class="hint">Présentez votre activité, vos usages actuels de l'IA, vos besoins et vos difficultés, grâce à un questionnaire simple et sans jargon.</p>
+      <div class="pillar-num">Mission 01</div>
+      <h3>Comprendre</h3>
+      <p class="hint">Poser la situation de l'entreprise : activité, usages, besoins, freins.</p>
+      <p style="margin:0"><strong>Sortie :</strong> un diagnostic clair et partagé.</p>
     </div>
     <div class="card">
-      <div class="pillar-num">Pilier 02</div>
+      <div class="pillar-num">Mission 02</div>
       <h3>Orienter et prioriser</h3>
-      <p class="hint">Identifiez vos projets prioritaires et découvrez les dispositifs d'accompagnement, experts, prestataires et formations potentiellement pertinents.</p>
+      <p class="hint">Comparer les projets et identifier les accompagnements pertinents.</p>
+      <p style="margin:0"><strong>Sortie :</strong> des priorités argumentées, pas intuitives.</p>
     </div>
     <div class="card">
-      <div class="pillar-num">Pilier 03</div>
-      <h3>Piloter et suivre</h3>
-      <p class="hint">Centralisez vos projets, vos démarches, vos contacts, vos dépenses et les résultats observés, dans un espace unique.</p>
+      <div class="pillar-num">Mission 03</div>
+      <h3>Piloter</h3>
+      <p class="hint">Centraliser l'avancement, les dépenses et les résultats observés.</p>
+      <p style="margin:0"><strong>Sortie :</strong> un pilotage centralisé — projets, dépenses, résultats.</p>
     </div>
   </div>
-</div></section>
-
-<section class="section"><div class="container">
-  <h2>Les difficultés auxquelles Sobre répond</h2>
-  <p class="lead">La plupart des PME rencontrent les mêmes obstacles. Sobre leur propose une méthode simple pour les surmonter.</p>
-  <div class="grid cols-2" style="align-items:start">
-    <ul class="problems">
-      <li><strong>Difficulté à identifier les bons usages de l'IA.</strong> Beaucoup de possibilités, peu de points de repère pour savoir par où commencer.</li>
-      <li><strong>Difficulté à prioriser plusieurs projets.</strong> Sans méthode de comparaison, les décisions se font au ressenti.</li>
-    </ul>
-    <ul class="problems">
-      <li><strong>Difficulté à trouver les bons experts et accompagnements.</strong> Le marché de l'accompagnement IA est dense et peu lisible.</li>
-      <li><strong>Manque de visibilité sur les coûts et les résultats.</strong> Budgets, dépenses et bénéfices sont rarement suivis au même endroit.</li>
-    </ul>
+  <div class="notice" style="margin-top:26px;max-width:640px;margin-left:auto;margin-right:auto">
+    <span><strong>Sobre ne vend aucune prestation :</strong> indépendance, donc tiers de confiance.</span>
   </div>
 </div></section>
 
-<section class="section alt"><div class="container">
-  <h2>Comment fonctionne Sobre</h2>
-  <p class="lead">Un parcours en trois étapes, conçu pour un dirigeant de PME qui n'est pas expert en intelligence artificielle.</p>
+<!-- 4. Le prototype -->
+<section class="section alt" id="prototype"><div class="container">
+  <h2>Le prototype</h2>
+  <p class="lead">Six écrans, un seul parcours : du diagnostic au pilotage.</p>
+  <div class="wireframes">
+    ${wireframe(`<div class="w-bar dark"></div><div class="w-bar" style="width:80%"></div><div class="w-bar" style="width:65%"></div><div style="flex:1"></div><div class="w-btn">Commencer mon parcours</div>`, "1. Accueil")}
+    ${wireframe(`<div class="w-bar dark"></div><div class="w-row"><span class="w-tick"></span><div class="w-bar" style="flex:1"></div></div><div class="w-row"><span class="w-tick"></span><div class="w-bar" style="flex:1"></div></div><div class="w-row"><span class="w-tick"></span><div class="w-bar" style="flex:1"></div></div><div class="w-bar" style="width:45%"></div><div style="flex:1"></div><div class="w-btn">Continuer</div>`, "2. Diagnostic guidé")}
+    ${wireframe(`<div class="w-bar dark" style="width:70%"></div><div class="w-grid c2"><div class="w-cell"></div><div class="w-cell"></div></div><div class="w-bar" style="width:90%"></div><div class="w-bar" style="width:75%"></div><div style="flex:1"></div><div class="w-btn">Prochaines étapes</div>`, "3. Synthèse du besoin")}
+    ${wireframe(`<div class="w-bar dark"></div><div class="w-grid c3"><div class="w-cell hl"></div><div class="w-cell"></div><div class="w-cell"></div></div><div class="w-grid c3"><div class="w-cell"></div><div class="w-cell hl"></div><div class="w-cell"></div></div><div style="flex:1"></div><div class="w-btn">Voir une fiche</div>`, "4. Solutions recommandées")}
+    ${wireframe(`<div class="w-bar dark"></div><div class="w-row"><div class="w-bar" style="flex:1"></div><div class="w-bar" style="flex:1"></div><div class="w-bar" style="flex:1"></div></div><div class="w-grid c3"><div class="w-cell hl"></div><div class="w-cell hl"></div><div class="w-cell"></div></div><div class="w-grid c3"><div class="w-cell"></div><div class="w-cell hl"></div><div class="w-cell hl"></div></div>`, "5. Comparaison des options")}
+    ${wireframe(`<div class="w-bar dark"></div><div class="kpi-line"><div class="w-cell hl" style="width:38%"></div><div class="w-cell" style="width:38%"></div></div><div class="w-bar" style="width:85%"></div><div class="w-bar" style="width:70%"></div><div class="w-bar" style="width:80%"></div><div style="flex:1"></div>`, "6. Tableau de bord")}
+  </div>
+  <p class="hint" style="text-align:center;margin-top:20px">Prototype en cours de test avec des PME pilotes.</p>
+</div></section>
+
+<!-- 5. La démarche -->
+<section class="section"><div class="container">
+  <h2>La démarche</h2>
+  <p class="lead">Ce qui existe déjà — présenté avec honnêteté.</p>
   <div class="grid cols-3">
     <div class="card">
-      <div class="kpi"><div class="ico-circle">1</div></div>
-      <h3>Répondez au diagnostic</h3>
-      <p class="hint">Six questions sur vos objectifs, vos usages actuels, vos freins et votre budget. Vous obtenez une synthèse personnalisée de votre situation.</p>
+      <h3>Un référentiel des dispositifs publics</h3>
+      <p class="hint">Référentiel des dispositifs publics d'accompagnement de l'IA en France — version 2, décembre 2026, construit avec une charte de vérification des sources.</p>
     </div>
     <div class="card">
-      <div class="kpi"><div class="ico-circle">2</div></div>
-      <h3>Structurez et comparez vos projets</h3>
-      <p class="hint">Décrivez vos projets, notez-les selon leur importance, leur bénéfice attendu, leur coût et leur facilité de mise en œuvre, puis décidez quoi lancer en priorité.</p>
+      <h3>Une phase de test terrain</h3>
+      <p class="hint">Entretiens avec des dirigeants de PME et pilotes gratuits de l'outil, contre retours d'expérience. La démarche se construit avec ses premiers utilisateurs, pas devant eux.</p>
     </div>
     <div class="card">
-      <div class="kpi"><div class="ico-circle">3</div></div>
-      <h3>Pilotez et suivez vos résultats</h3>
-      <p class="hint">Suivez les étapes, les contacts, les rendez-vous, les dépenses et les résultats observés, projet par projet.</p>
+      <h3>Un projet étudiant-entrepreneur</h3>
+      <p class="hint">Projet porté par un étudiant-entrepreneur (statut SNEE), incubé chez Pépite Clermont Auvergne.</p>
     </div>
   </div>
-  <div style="text-align:center;margin-top:34px">
-    <a class="btn btn-accent" href="#${logged ? "/tableau-de-bord" : "/inscription"}">Créer mon espace entreprise</a>
-  </div>
+  <p style="text-align:center;margin-top:30px;font-size:18px">Entretiens menés : <strong id="compteur-entretiens">${VITRINE.nbEntretiens}</strong></p>
 </div></section>
 
-<section class="section"><div class="container">
-  <div class="grid cols-3" style="text-align:center">
-    <div><div style="font-size:28px;font-weight:800">10 – 250</div><div class="hint">salariés : la cible initiale de Sobre</div></div>
-    <div><div style="font-size:28px;font-weight:800">3</div><div class="hint">piliers : Comprendre, Orienter, Piloter</div></div>
-    <div><div style="font-size:28px;font-weight:800">1</div><div class="hint">espace unique pour toute votre démarche IA</div></div>
-  </div>
+<!-- 6. Contact -->
+<section class="section alt" id="contact"><div class="container" style="text-align:center;max-width:640px">
+  <h2 style="margin-bottom:8px">Contact</h2>
+  <p style="color:var(--ink-soft);font-size:17px">Dirigeant de PME ou prescripteur (CCI, ENE, Pépite) : si le sujet vous intéresse, un e-mail suffit pour en discuter — sans engagement.</p>
+  <p style="margin:18px 0 22px"><a style="font-size:19px;font-weight:700" href="${mailto}">${VITRINE.contactEmail}</a></p>
+  <a class="btn btn-primary" href="${mailto}">Discuter du projet</a>
 </div></section>
 
 <footer class="site"><div class="container">
   <div class="cols">
     <div>
-      <div style="font-weight:700;letter-spacing:.14em;color:#fff;font-size:17px;margin-bottom:10px">SOBRE</div>
-      <p style="max-width:320px;margin:0">Plateforme d'orientation et de pilotage des projets d'intelligence artificielle des PME. Sobre est un intermédiaire indépendant : la plateforme ne remplace pas les experts techniques, financiers ou juridiques.</p>
+      <div style="font-weight:700;letter-spacing:.14em;color:#fff;font-size:17px;margin-bottom:10px">Sobre</div>
+      <p style="max-width:340px;margin:0">L'espace où une PME comprend ses besoins en IA, priorise ses projets, trouve les bons accompagnements, puis suit ses dépenses et ses résultats.</p>
     </div>
     <div>
-      <a href="#/mentions-legales">Mentions légales</a><br>
-      <a href="#/confidentialite">Confidentialité</a>
+      <strong style="color:#fff">${VITRINE.statut}</strong><br>
+      <span>${VITRINE.versionSite}</span><br>
+      <a href="#/mentions-legales">Mentions légales</a>
     </div>
     <div>
-      <a href="mailto:contact@sobre.example">Contact : contact@sobre.example</a><br>
-      <span>Version bêta — données de démonstration fictives.</span>
+      <a href="${mailto}">${VITRINE.contactEmail}</a><br>
+      <a class="btn btn-ghost btn-sm" style="margin-top:8px;color:#C6CEDD;border:1px solid rgba(255,255,255,.2)" href="#/connexion">Accès prototype (bêta)</a>
     </div>
   </div>
 </div></footer>`;
     },
 
-    legalPage(title, bodyHtml, authNotNeeded = true) {
+    legalPage(title, bodyHtml) {
       return `
 ${topbar(!!Store.currentAccount())}
 <div class="container" style="max-width:760px;padding:56px 24px 80px">
   <h1 style="letter-spacing:-.02em">${title}</h1>
   <div style="margin-top:20px;color:var(--ink-soft)">${bodyHtml}</div>
-  <p class="notset" style="margin-top:26px">Page fournie à titre indicatif pour la version bêta.</p>
+  <p style="margin-top:26px"><a href="#/">← Retour à l'accueil</a></p>
 </div>`;
+    },
+
+    mentions() {
+      return this.legalPage("Mentions légales", `
+<p><strong>Sobre</strong> — projet d'accompagnement des PME françaises vers l'intelligence artificielle, en phase de test.</p>
+<p>Porteur : étudiant-entrepreneur (statut SNEE), incubé chez <strong>Pépite Clermont Auvergne</strong>.<br>
+Contact : <a href="mailto:${VITRINE.contactEmail}">${VITRINE.contactEmail}</a></p>
+<p>Sobre ne vend aucune prestation. Le site ne collecte aucune donnée via formulaire ; il ne contient aucun traceur. Le prototype accessible sur ce site enregistre les informations saisies uniquement dans le stockage local du navigateur de l'utilisateur — rien n'est transmis à un serveur.</p>
+<p>${VITRINE.statut} — ${VITRINE.versionSite}.</p>`);
+    },
+
+    confidentialite() {
+      return this.legalPage("Confidentialité", `
+<p>Ce site vitrine ne collecte aucune donnée et n'embarque aucun traceur.</p>
+<p>Le prototype (accessible depuis le pied de page) fonctionne sans serveur : les informations saisies (profil, diagnostic, projets, suivi) sont stockées <strong>uniquement dans le stockage local de votre navigateur</strong>. Elles ne sont ni transmises, ni hébergées, ni sauvegardées ailleurs. Vider le stockage du navigateur les efface définitivement.</p>
+<p>Les mots de passe du prototype ne sont jamais stockés en clair : ils sont hachés (SHA-256 avec sel) avant enregistrement local. Ce stockage local ne doit pas être considéré comme une solution sécurisée : c'est une bêta de test.</p>
+<p>Pour toute question : <a href="mailto:${VITRINE.contactEmail}">${VITRINE.contactEmail}</a></p>`);
     }
   };
 })();
