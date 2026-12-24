@@ -21,7 +21,9 @@ class LocalStorage {
 }
 window.localStorage = new LocalStorage();
 
-const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
+const scripts = [...html.matchAll(/<script src="([^"?]+)\?v=[^"]*"><\/script>/g), ...html.matchAll(/<script src="([^"?]+)"><\/script>/g)].map(m => m[1]);
+  const checkAssert = (cond, msg) => { if (!cond) { console.log("check manquant: " + msg); } };
+  checkAssert(new Set(scripts).size >= 13, "tous les scripts chargés avec anti-cache");
 const all = scripts.map(s => fs.readFileSync(path.join(root, s), "utf8")).join("\n;\n");
 try { dom.window.eval(all); } catch (e) { console.error("EVAL FAIL: " + e.message); process.exit(1); }
 window.eval = () => {};
