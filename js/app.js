@@ -32,7 +32,6 @@ function AppShell(title, subtitle, active, contentHtml) {
 
 (function initApp() {
   Store.seedDemo();
-  Store.ensureDemoHash().then(() => { if (Store.session()) Router.refresh(); });
 
   Router.register("", () => PublicPage.landing());
   Router.register("mentions-legales", () => PublicPage.legalPage("Mentions légales",
@@ -51,7 +50,7 @@ function AppShell(title, subtitle, active, contentHtml) {
   Router.register("diagnostic", (p) => DiagnosticPage.render(p), { auth: true });
   Router.register("tableau-de-bord", () => DashboardPage.render(), { auth: true });
   Router.register("mes-projets", (v) => ProjectsPage.render(v), { auth: true });
-  Router.register("orientation", () => OrientationPage.render(), { auth: true });
+  Router.register("orientation", () => OrientationPage.render(), { auth: false });
   Router.register("suivi", (id) => id ? FollowupPage.detail(id) : FollowupPage.list(), { auth: true });
 
   Router.after("diagnostic", (p) => DiagnosticPage.after(p));

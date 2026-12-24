@@ -18,7 +18,7 @@ const DiagnosticPage = (() => {
       options: ["Manque de connaissances", "Manque de temps", "Manque de budget", "Difficulté à identifier les bons prestataires", "Difficulté à mesurer les bénéfices", "Difficulté à prioriser les projets", "Manque de compétences internes"]
     },
     { id: "hasProjects", title: "Avez-vous des projets IA identifiés ?", options: ["Oui", "Non", "Plusieurs projets"] },
-    { id: "budget", title: "Quel budget envisagez-vous ?", options: ["Moins de 5 000 €", "Entre 5 000 et 15 000 €", "Entre 15 000 et 50 000 €", "Plus de 50 000 €", "Je ne sais pas encore"] }
+    { id: "budget", title: "Quel budget envisagez-vous ?", options: CONFIG.budgets }
   ];
 
   const state = () => {
@@ -106,6 +106,7 @@ const DiagnosticPage = (() => {
     <a class="btn btn-accent" href="#/tableau-de-bord">Aller à mon tableau de bord</a>
     <a class="btn btn-outline" href="#/mes-projets">Créer mon premier projet</a>
     <button class="btn btn-outline" id="print-synthese">🖨 Imprimer / Enregistrer en PDF</button>
+    <button class="btn btn-ghost" id="restart-diag">Recommencer le diagnostic</button>
   </div>
   <div class="notice" style="margin-top:14px"><span>Astuce : dans la fenêtre d'impression, choisissez « Enregistrer au format PDF » comme destination pour obtenir un document partageable par e-mail.</span></div>
 </div>`;
@@ -164,6 +165,14 @@ const DiagnosticPage = (() => {
 
       const printBtn = document.getElementById("print-synthese");
       if (printBtn) printBtn.onclick = () => window.print();
+      const restartBtn = document.getElementById("restart-diag");
+      if (restartBtn) restartBtn.onclick = async () => {
+        if (!await UI.confirm("Recommencer le diagnostic ? Vos réponses actuelles seront remplacées.")) return;
+        Store.updateAccount(acc.id, { diagnostic: null });
+        UI.toast("Diagnostic réinitialisé.");
+        Router.go("/diagnostic/0");
+        Router.refresh();
+      };
 
       const next = document.getElementById("diag-next");
       if (!next) return;

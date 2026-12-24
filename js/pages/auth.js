@@ -1,16 +1,7 @@
 "use strict";
 
 const AuthPage = (() => {
-  const MATURITIES = [
-    "Je ne connais pas encore les possibilités de l'IA",
-    "Je souhaite commencer à intégrer l'IA",
-    "J'utilise déjà quelques outils d'IA",
-    "J'ai plusieurs projets IA en cours",
-    "Je souhaite structurer et développer ma stratégie IA"
-  ];
-  const SECTORS = ["Industrie / production", "Bâtiment / travaux", "Commerce / distribution", "Services aux entreprises", "Santé / social", "Transport / logistique", "Hôtellerie / restauration", "Tech / numérique", "Autre"];
-  const SIZES = ["Moins de 10 salariés", "10 à 49 salariés", "50 à 99 salariés", "100 à 250 salariés", "Plus de 250 salariés"];
-  const ROLES = ["Direction générale", "Direction administrative et financière", "Responsable informatique", "Responsable innovation", "Responsable opérationnel", "Autre"];
+  const { maturities: MATURITIES, sectors: SECTORS, sizes: SIZES, roles: ROLES } = CONFIG;
 
   const shell = (innerHtml) => `
 <div class="auth-wrap"><div class="auth-card">
@@ -136,7 +127,5 @@ const AuthPage = (() => {
       Router.go("");
       return "";
     },
-
-    MATURITIES
   };
 })();
