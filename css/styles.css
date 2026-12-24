@@ -190,7 +190,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 }
 .topbar .inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; }
 .hero { padding: 84px 0 60px; text-align: center; }
-.hero h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.12; margin: 0 0 18px; }
+.hero h1 { font-size: clamp(26px, 3.8vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.12; margin: 0 0 18px; }
 .hero p.sub { font-size: clamp(16px, 2.2vw, 19px); color: var(--ink-soft); max-width: 640px; margin: 0 auto 30px; }
 .hero .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .section { padding: 64px 0; }
@@ -261,3 +261,29 @@ select:focus-visible, textarea:focus-visible, .choice:focus-within {
   outline: 2px solid var(--accent-strong);
   outline-offset: 2px;
 }
+
+/* ---------- Vitrine : wireframes du prototype ---------- */
+.wireframes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+@media (max-width: 960px) { .wireframes { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 620px) { .wireframes { grid-template-columns: repeat(2, 1fr); } }
+.wire {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  padding: 10px; display: flex; flex-direction: column; gap: 7px; min-height: 190px;
+}
+.wire .w-bar { height: 8px; border-radius: 4px; background: #E9EDF2; }
+.wire .w-bar.dark { background: var(--night); width: 55%; }
+.wire .w-btn {
+  height: 22px; border-radius: 6px; background: var(--accent-soft);
+  border: 1px solid #CFDED6; display: flex; align-items: center; justify-content: center;
+  font-size: 8.5px; font-weight: 600; color: var(--accent-strong); letter-spacing: .02em;
+}
+.wire .w-grid { display: grid; gap: 5px; }
+.wire .w-grid.c3 { grid-template-columns: repeat(3, 1fr); }
+.wire .w-grid.c2 { grid-template-columns: repeat(2, 1fr); }
+.wire .w-cell { height: 26px; border-radius: 5px; background: #F1F4F7; border: 1px solid var(--line); }
+.wire .w-cell.hl { background: var(--accent-soft); border-color: #CFDED6; }
+.wire .w-row { display: flex; gap: 5px; align-items: center; }
+.wire .w-tick { width: 10px; height: 10px; border-radius: 3px; background: #D7DEE8; flex-shrink: 0; }
+.wire-caption { margin-top: 10px; font-size: 13px; font-weight: 600; text-align: center; color: var(--ink); }
+.contrast-card { border-top: 3px solid var(--accent-strong); }
+.kpi-line { display: flex; gap: 8px; align-items: baseline; }

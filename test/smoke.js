@@ -48,8 +48,16 @@ function select(name, value, scope = document) {
   await lsleep(30);
 
   // 1. Landing publique
-  check(window.document.querySelector(".hero h1").textContent.includes("Vos projets IA méritent"), "landing affichée (h1)");
-  check(!!window.document.querySelector('a[href="#/inscription"]'), "CTA inscription présent");
+  const heroTxt = window.document.querySelector(".hero h1").textContent;
+  check(heroTxt.includes("comprend ses besoins en IA"), "vitrine : promesse exacte affichée");
+  check(!!window.document.querySelector('.hero a[href^="mailto:"]'), "vitrine : bouton discret mailto « Discuter du projet »");
+  check(!window.document.querySelector('.hero a[href="#/inscription"]'), "vitrine : pas de CTA d'inscription dans le héros");
+  check(window.document.body.textContent.includes("ne vend aucune prestation"), "vitrine : mention indépendance présente");
+  check(window.document.querySelectorAll(".wire").length === 6, "vitrine : 6 wireframes du prototype");
+  check(window.document.body.textContent.includes("Prototype en cours de test avec des PME pilotes"), "vitrine : légende prototype");
+  check(window.document.body.textContent.includes("Entretiens menés :"), "vitrine : compteur d'entretiens");
+  check(window.document.body.textContent.includes("version 1 du site"), "vitrine : pied de page statut + version");
+  check(window.document.body.textContent.includes("SNEE"), "vitrine : statut SNEE / Pépite mentionné");
 
   // 2. Inscription
   go("#/inscription");
