@@ -79,7 +79,7 @@ const OrientationPage = (() => {
             <a class="btn btn-accent btn-sm" href="#/inscription">Créer mon espace</a></nav>
         </div></header>${body}`;
       }
-      return AppShell("Orientation et accompagnement", "Explorer les familles d'accompagnement", "orientation", `<div class="content"><div class="page">${""}</div></div>`).replace("<!--CONTENT-->", body);
+      return AppShell("Orientation et accompagnement", "Explorer les familles d'accompagnement", "orientation", `<div class="content"><div class="page">${body}</div></div>`);
     },
 
     after() {
