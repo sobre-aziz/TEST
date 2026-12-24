@@ -152,7 +152,7 @@ ${!projects.length
       `<div style="margin-top:10px"><button class="btn btn-ghost btn-sm" id="toggle-outcomes">Basculer atteints / non atteints</button></div>`)}
   </div>
 </div>
-</div></div>`);
+</div></div>`, { breadcrumb: [{ label: "Suivi et pilotage", href: "#/suivi" }, { label: p.name }] });
     },
 
     bindDetailButtons(acc, id) {
