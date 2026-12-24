@@ -17,6 +17,7 @@ const AuthPage = (() => {
 
   return {
     register() {
+      document.title = "Créer mon espace entreprise · Sobre";
       const opts = (arr) => arr.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
       return shell(`
 <h2 style="margin:0 0 4px;font-size:20px">Créer votre espace entreprise</h2>
@@ -101,11 +102,20 @@ const AuthPage = (() => {
   <button class="btn btn-primary" type="submit" style="width:100%">Se connecter</button>
 </form>
 <div class="notice" style="margin-top:18px">
-  <span>Compte de démonstration : <strong>demo@sobre.fr</strong> / <strong>demo1234</strong> — entreprise fictive de 60 salariés, données préremplies.</div>
+  <button class="btn btn-outline" id="demo-login" style="width:100%;margin-top:16px">Découvrir la démonstration (données fictives)</button>
+  <span>La démonstration ouvre une entreprise fictive de 60 salariés, trois projets préremplis — le moyen le plus rapide de voir ce que Sobre apporte.</span>
 </div>
 <p style="text-align:center;margin:16px 0 0;font-size:14px">Pas encore de compte ? <a href="#/inscription">Créer mon espace entreprise</a></p>`);
     },
     loginAfter() {
+      document.title = "Connexion · Sobre";
+      const demoBtn = document.getElementById("demo-login");
+      if (demoBtn) demoBtn.onclick = () => {
+        const form = document.getElementById("login-form");
+        form.elements.email.value = "demo@sobre.fr";
+        form.elements.password.value = "demo1234";
+        form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      };
       const form = document.getElementById("login-form");
       form.addEventListener("submit", async (e) => {
         e.preventDefault();

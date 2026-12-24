@@ -57,6 +57,8 @@ function select(name, value, scope = document) {
   check(window.document.body.textContent.includes("Prototype en cours de test avec des PME pilotes"), "vitrine : légende prototype");
   check(window.document.body.textContent.includes("Entretiens menés :"), "vitrine : compteur d'entretiens");
   check(window.document.body.textContent.includes("version 1 du site"), "vitrine : pied de page statut + version");
+  check(!!window.document.querySelector('a[href="#/connexion"].btn-outline'), "vitrine : lien « Voir le prototype — bêta » visible dans le menu");
+  check(window.document.querySelectorAll(".nav-anchor").length >= 5, "vitrine : navigation par ancres complète");
   check(window.document.body.textContent.includes("SNEE"), "vitrine : statut SNEE / Pépite mentionné");
 
   // 2. Inscription
@@ -196,10 +198,9 @@ function select(name, value, scope = document) {
   check(!LS.getItem("sobre.session.v1"), "déconnexion (session effacée)");
   go("#/connexion");
   await lsleep(30);
-  const lf = window.document.getElementById("login-form");
-  input(lf, "email", "demo@sobre.fr");
-  input(lf, "password", "demo1234");
-  submit(lf);
+  const demoBtn = window.document.getElementById("demo-login");
+  check(!!demoBtn, "connexion : bouton « Découvrir la démonstration » présent");
+  click(demoBtn);
   await lsleep(60);
   const demoAcc = JSON.parse(LS.getItem("sobre.accounts.v1")).find(a => a.id === "demo");
   check(demoAcc && !!demoAcc.passHash, "compte démo : hash de mot de passe initialisé");
@@ -207,6 +208,20 @@ function select(name, value, scope = document) {
   const demoProjects = JSON.parse(LS.getItem("sobre.projects.demo"));
   check(Array.isArray(demoProjects) && demoProjects.length === 3, "3 projets fictifs préremplis pour la démo");
   check(window.document.body.textContent.includes("Compte de démonstration") || window.document.body.textContent.includes("données fictives"), "mention données fictives visible");
+  go("#/suivi/" + demoProjects[0].id);
+  await lsleep(30);
+  check(!!window.document.querySelector(".breadcrumb"), "suivi détail : fil d'Ariane présent");
+  go("#/mes-projets");
+  await lsleep(30);
+  check(!!window.document.getElementById("help-status"), "projets : aide « Que signifient les statuts ? » présente");
+  click(window.document.getElementById("help-status"));
+  await lsleep(20);
+  check(!!window.document.querySelector(".modal h2") && window.document.body.textContent.includes("Le parcours d'un projet"), "aide statuts : modale explicative s'ouvre");
+  check(window.document.title.includes("Sobre"), "titre d'onglet dynamique défini");
+  go("#/tableau-de-bord");
+  await lsleep(30);
+  check(!!window.document.querySelector(".next-step"), "tableau de bord : bannière « prochaine étape » renforcée");
+  check(!!window.document.querySelector(".checklist"), "tableau de bord : checklist « Bien démarrer »");
   go("#/mes-projets/comparer");
   await lsleep(30);
   check(window.document.body.textContent.includes("Assistant IA pour le service client"), "comparaison démo : projets visibles");
@@ -219,6 +234,19 @@ function select(name, value, scope = document) {
   go("#/orientation");
   await lsleep(30);
   check(window.document.body.textContent.includes("exemples fictifs"), "orientation consultable hors connexion (découverte)");
+  const devCards = window.document.querySelectorAll("[data-device]");
+  check(devCards.length === 9, "orientation : 9 dispositifs publics réels du référentiel (3 nationaux + 6 régionaux)");
+  check(window.document.body.textContent.includes("version 2, mise à jour du 21 décembre 2026") || window.document.body.textContent.includes("version 2") , "orientation : version et date du référentiel affichées");
+  check(window.document.body.textContent.includes("plus de 600 Ambassadeurs IA"), "référentiel : chiffre officiel « plus de 600 Ambassadeurs IA »");
+  check(window.document.body.textContent.includes("6 000 € HT"), "référentiel : Diag Data IA — reste à charge sourcé");
+  check(window.document.body.textContent.includes("20 000 à 200 000"), "référentiel : Corse — montants corrigés de la v1");
+  check(window.document.body.textContent.includes("échéance 31 décembre 2026"), "référentiel : échéance Booster Hauts-de-France visible");
+  check(window.document.body.textContent.includes("taux à confirmer"), "référentiel : Grand Est marqué « à confirmer » (honnêteté)");
+  check(!!window.document.querySelector('a[href*="grandest.fr"]') && !!window.document.querySelector('a[href*="paysdelaloire.fr"]'), "référentiel : sources officielles liées (liens externes)");
+  const fic = window.document.querySelector('[data-device][data-detail], [data-detail]');
+  click(window.document.querySelector("[data-device]"));
+  await lsleep(20);
+  check(window.document.body.textContent.includes("Vérifié (charte qualité Sobre)"), "fiche dispositif : modale avec statut de vérification");
 
     console.log(process.exitCode ? "SMOKE TEST: ÉCHECS" : "SMOKE TEST: TOUT EST OK");
 })();

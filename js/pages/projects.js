@@ -144,15 +144,18 @@ const ProjectsPage = (() => {
       </tbody></table>`;
 
     return `
-<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px">
   <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <input id="search" placeholder="Rechercher un projet…" value="${esc(filter.q)}" style="max-width:280px">
-    <select id="f-status" style="max-width:250px">
+    <input id="search" placeholder="Rechercher un projet…" value="${esc(filter.q)}" style="max-width:280px" aria-label="Rechercher un projet">
+    <select id="f-status" style="max-width:250px" aria-label="Filtrer par statut">
       <option value="">Tous les statuts</option>
       ${STATUS_LIST.map(s => `<option value="${esc(s)}" ${filter.status === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
     </select>
   </div>
-  <button class="btn btn-accent" id="btn-new">+ Nouveau projet</button>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="btn btn-ghost btn-sm" id="help-status">Que signifient les statuts ?</button>
+    <button class="btn btn-accent" id="btn-new">+ Nouveau projet</button>
+  </div>
 </div>
 <div class="notice" style="margin-bottom:16px"><span>La colonne « Score » est une moyenne simple de vos notes (importance, bénéfice, coût, facilité). Elle ne constitue pas un calcul de rentabilité.</span></div>
 <div class="card">${listHtml}</div>`;
@@ -196,7 +199,7 @@ ${!scored.length
       return AppShell("Mes projets IA", `${projects.length} projet${projects.length > 1 ? "s" : ""} · ${esc(acc.company)}`, "mes-projets", `
 <div class="content"><div class="container page">${tabs}${inner}
 <div style="margin-top:18px"><a class="btn btn-outline btn-sm" href="#/orientation">Trouver un accompagnement →</a></div>
-</div></div>`);
+</div></div>`, view === "comparer" ? { breadcrumb: [{ label: "Mes projets", href: "#/mes-projets" }, { label: "Comparaison" }] } : undefined);
     },
 
     after(view) {
@@ -206,6 +209,28 @@ ${!scored.length
 
       const bindNew = () => { const b = document.getElementById("btn-new"); if (b) b.onclick = () => projectModal(blank(), false); };
       bindNew();
+      const helpBtn = document.getElementById("help-status");
+      if (helpBtn) helpBtn.onclick = () => {
+        const explanations = [
+          ["Idée", "Une piste repérée, pas encore examinée. Rien d'engagé."],
+          ["À étudier", "Vous regardez de près ce que cela donnerait : problème, objectif, ordre de grandeur du budget."],
+          ["À prioriser", "Le projet est décrit : comparez-le aux autres (bouton « Prioriser ») pour décider s'il passe avant."],
+          ["En recherche de prestataire", "La décision est prise : vous cherchez avec qui le réaliser."],
+          ["En cours", "Le projet est lancé et suivi (étapes, dépenses, résultats)."],
+          ["Terminé", "Le projet est achevé : mesurez les résultats observés avant de passer au suivant."],
+          ["Abandonné", "Le projet a été écarté — c'est une bonne décision documentée, pas un échec."]
+        ];
+        const back = UI.modal(`
+          <h2>Le parcours d'un projet</h2>
+          <p class="hint" style="margin:0 0 14px">Un projet avance naturellement de gauche à droite. Vous pouvez changer le statut à tout moment.</p>
+          ${explanations.map(([st, txt]) => `<div style="display:flex;gap:12px;align-items:baseline;margin-bottom:12px">
+            ${UI.badge(st)} <div style="font-size:14px;color:var(--ink-soft)">${esc(txt)}</div>
+          </div>`).join("")}
+          <div style="display:flex;justify-content:flex-end;margin-top:14px">
+            <button class="btn btn-primary" data-mclose>Fermer</button>
+          </div>`, { maxWidth: 600 });
+        back.querySelector("[data-mclose]").onclick = () => back.remove();
+      };
       const reset = document.getElementById("reset-filters");
       if (reset) reset.onclick = () => { filter = { q: "", status: "" }; Router.refresh(); };
 

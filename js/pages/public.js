@@ -20,9 +20,13 @@ const PublicPage = (() => {
   <a href="#/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">
     <span style="font-weight:700;letter-spacing:.14em;font-size:17px">Sobre</span>
   </a>
-  <nav style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-    <a class="btn btn-ghost btn-sm" href="#constat">Le constat</a>
-    <a class="btn btn-ghost btn-sm" href="#prototype">Le prototype</a>
+  <nav style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <a class="nav-anchor" href="#" data-target="constat">Le constat</a>
+    <a class="nav-anchor" href="#" data-target="methode">La méthode</a>
+    <a class="nav-anchor" href="#" data-target="prototype">Le prototype</a>
+    <a class="nav-anchor" href="#" data-target="demarche">La démarche</a>
+    <a class="nav-anchor" href="#" data-target="contact">Contact</a>
+    <a class="btn btn-outline btn-sm" href="#/connexion">Voir le prototype — bêta</a>
     <a class="btn btn-primary btn-sm" href="mailto:${VITRINE.contactEmail}">Discuter du projet</a>
   </nav>
 </div></header>`;
@@ -34,6 +38,7 @@ const PublicPage = (() => {
 
   return {
     landing() {
+      document.title = "Sobre — Accompagnement des PME vers l'intelligence artificielle";
       const mailto = `mailto:${VITRINE.contactEmail}`;
       return `
 ${topbar(!!Store.currentAccount())}
@@ -65,7 +70,7 @@ ${topbar(!!Store.currentAccount())}
 </div></section>
 
 <!-- 3. La méthode -->
-<section class="section"><div class="container">
+<section class="section" id="methode"><div class="container">
   <h2>La méthode</h2>
   <p class="lead">Trois missions, dans cet ordre, avec à chacune une sortie concrète.</p>
   <div class="grid cols-3">
@@ -109,13 +114,14 @@ ${topbar(!!Store.currentAccount())}
 </div></section>
 
 <!-- 5. La démarche -->
-<section class="section"><div class="container">
+<section class="section" id="demarche"><div class="container">
   <h2>La démarche</h2>
   <p class="lead">Ce qui existe déjà — présenté avec honnêteté.</p>
   <div class="grid cols-3">
     <div class="card">
       <h3>Un référentiel des dispositifs publics</h3>
-      <p class="hint">Référentiel des dispositifs publics d'accompagnement de l'IA en France — version 2, décembre 2026, construit avec une charte de vérification des sources.</p>
+      <p class="hint">Référentiel des dispositifs publics d'accompagnement de l'IA en France — ${esc(REFERENTIEL.version)}, mise à jour du ${esc(REFERENTIEL.miseAJour)}, construit avec une charte de vérification des sources (deux sources concordantes dont une officielle ; statut, reste à charge et limite de couverture documentés).</p>
+      <p style="margin:10px 0 0"><a class="btn btn-outline btn-sm" href="#/orientation">Consulter les dispositifs vérifiés →</a></p>
     </div>
     <div class="card">
       <h3>Une phase de test terrain</h3>
@@ -154,6 +160,30 @@ ${topbar(!!Store.currentAccount())}
     </div>
   </div>
 </div></footer>`;
+    },
+
+    landingAfter() {
+      /* Repérage de la section visible dans le menu (scroll-spy) + défilement fluide. */
+      const links = [...document.querySelectorAll(".nav-anchor")];
+      /* Les ancres défilent via JS : le hash reste celui du routeur de l'application. */
+      links.forEach(a => a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const target = document.getElementById(a.dataset.target);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }));
+      const sections = links.map(a => document.getElementById(a.dataset.target)).filter(Boolean);
+      const setActive = () => {
+        const y = window.scrollY + 120;
+        let current = null;
+        for (const sec of sections) {
+          if (sec.offsetTop <= y) current = sec.id;
+        }
+        links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + current));
+      };
+      if (window.__sobreScrollSpy) window.removeEventListener("scroll", window.__sobreScrollSpy);
+      window.__sobreScrollSpy = setActive;
+      window.addEventListener("scroll", setActive, { passive: true });
+      setActive();
     },
 
     legalPage(title, bodyHtml) {

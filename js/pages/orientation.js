@@ -20,6 +20,26 @@ const OrientationPage = (() => {
           <button class="btn btn-outline btn-sm" data-detail="${ci}:${ii}">Voir la fiche</button>
         </div>`).join("");
 
+      /* Dispositifs publics réels, issus du référentiel vérifié (js/config.js → REFERENTIEL). */
+      const deviceCard = (d, di) => `
+        <div class="card" ${d.verified ? 'style="border-top:3px solid var(--accent-strong)"' : 'style="border-top:3px solid #E0C97F"'}>
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+            <h3 style="margin-right:8px">${esc(d.name)}</h3>
+            <span class="badge ${d.verified ? "progress" : "idea"}" style="flex-shrink:0">${d.verified ? "Vérifié" : "À confirmer"}</span>
+          </div>
+          <p class="hint" style="margin:4px 0 10px">${esc(d.description)}</p>
+          <table style="width:100%;font-size:13px;border-collapse:collapse;margin-bottom:10px">
+            <tr><td style="color:var(--ink-muted);padding:2px 0">Portée</td><td style="padding:2px 0;font-weight:600">${esc(d.scope)}${d.region && d.scope === "Région" ? " — " + esc(d.region) : ""}</td></tr>
+            <tr><td style="color:var(--ink-muted);padding:2px 0">Statut</td><td style="padding:2px 0;font-weight:600">${esc(d.statut)}</td></tr>
+            <tr><td style="color:var(--ink-muted);padding:2px 0">Reste à charge</td><td style="padding:2px 0;font-weight:600">${esc(d.resteACharge)}</td></tr>
+          </table>
+          ${d.note ? `<p class="hint" style="margin:0 0 10px"><em>${esc(d.note)}</em></p>` : ""}
+          <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:12px">
+            ${d.sources.map(src => `<a href="${esc(src.url)}" target="_blank" rel="noopener" style="font-size:13px">🔗 ${esc(src.label)}</a>`).join("")}
+          </div>
+          <button class="btn btn-outline btn-sm" data-device="${di}">Voir la fiche</button>
+        </div>`;
+
       const authZone = isLogged ? `
         <div class="notice" style="margin-bottom:18px"><span><strong>Conseil :</strong> notez dans le suivi de vos projets les contacts et rendez-vous issus de vos recherches d'accompagnement. <a href="#/suivi">Ouvrir le suivi →</a></span></div>` : "";
 
@@ -34,6 +54,17 @@ const OrientationPage = (() => {
       <h2 style="font-size:21px;margin:0 0 4px">${esc(cat.category)}</h2>
       <div class="grid cols-2" style="margin-top:14px">${cards(cat, ci)}</div>
     </section>`).join("")}
+
+  <section style="margin-top:44px" id="dispositifs">
+    <h2 style="font-size:21px;margin:0 0 4px">Dispositifs publics d'accompagnement — vérifiés</h2>
+    <p class="hint" style="margin:0 0 6px">Référentiel Sobre ${esc(REFERENTIEL.version)}, mise à jour du ${esc(REFERENTIEL.miseAJour)} — charte qualité : ${esc(REFERENTIEL.charte)}.</p>
+    <p class="hint" style="margin:0 0 16px">Contrairement aux catégories ci-dessus (exemples fictifs), les dispositifs ci-dessous sont réels et sourcés : chaque fiche renvoie aux pages officielles correspondantes.</p>
+    <div class="grid cols-2">${REFERENTIEL.devices.map(deviceCard).join("")}</div>
+    <details style="margin-top:16px">
+      <summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)">Points non tranchés à ce jour</summary>
+      <ul style="color:var(--ink-soft);font-size:14px">${REFERENTIEL.ouvertes.map(o => `<li style="margin-bottom:6px">${esc(o)}</li>`).join("")}</ul>
+    </details>
+  </section>
   <div class="notice warn" style="margin-top:34px"><span>${esc(DISCLAIMER)}</span></div>
   ${isLogged ? "" : `<div style="text-align:center;margin-top:30px"><a class="btn btn-accent" href="#/inscription">Créer mon espace entreprise</a></div>`}
 </div>`;
@@ -52,6 +83,28 @@ const OrientationPage = (() => {
     },
 
     after() {
+      document.querySelectorAll("[data-device]").forEach(btn => {
+        btn.onclick = () => {
+          const d = REFERENTIEL.devices[Number(btn.dataset.device)];
+          const row = (label, val) => `<div style="margin-bottom:12px"><div class="hint" style="margin-bottom:2px">${label}</div><div>${val || "—"}</div></div>`;
+          const back = UI.modal(`
+            <h2>${esc(d.name)}</h2>
+            <span class="badge ${d.verified ? "progress" : "idea"}" style="margin-bottom:14px;display:inline-block">${d.verified ? "Vérifié (charte qualité Sobre)" : "À confirmer — chiffres divergents ou mono-source"}</span>
+            ${row("Portée", esc(d.scope) + (d.scope === "Région" ? " — " + esc(d.region) : ""))}
+            ${row("Description", esc(d.description))}
+            ${row("Statut", esc(d.statut))}
+            ${row("Reste à charge", esc(d.resteACharge))}
+            ${d.note ? row("Précaution", `<em>${esc(d.note)}</em>`) : ""}
+            <div style="margin-bottom:12px"><div class="hint" style="margin-bottom:4px">Sources officielles</div>
+              ${d.sources.map(src => `<div><a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.label)}</a></div>`).join("")}
+            </div>
+            <div class="notice warn" style="margin-top:14px"><span>${esc(DISCLAIMER)}</span></div>
+            <div style="display:flex;justify-content:flex-end;margin-top:18px">
+              <button class="btn btn-primary" data-mclose>Fermer</button>
+            </div>`, { maxWidth: 640 });
+          back.querySelector("[data-mclose]").onclick = () => back.remove();
+        };
+      });
       document.querySelectorAll("[data-detail]").forEach(btn => {
         btn.onclick = () => {
           const [ci, ii] = btn.dataset.detail.split(":").map(Number);
