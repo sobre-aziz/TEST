@@ -21,7 +21,7 @@ class LocalStorage {
 }
 window.localStorage = new LocalStorage();
 
-const scripts = ["js/store.js", "js/ui.js", "js/router.js", ...fs.readdirSync(path.join(root, "js/pages")).sort().map(f => `js/pages/${f}`), "js/app.js"];
+const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]);
 const all = scripts.map(s => fs.readFileSync(path.join(root, s), "utf8")).join("\n;\n");
 try { dom.window.eval(all); } catch (e) { console.error("EVAL FAIL: " + e.message); process.exit(1); }
 window.eval = () => {};
@@ -89,6 +89,7 @@ function select(name, value, scope = document) {
   check(window.document.body.textContent.includes("Synthèse de votre diagnostic"), "synthèse affichée après le diagnostic");
   check(!!window.document.getElementById("print-synthese"), "bouton imprimer / PDF présent sur la synthèse");
   check(window.document.body.textContent.includes("Synthèse du diagnostic IA"), "en-tête imprimable (entreprise + date) présent");
+  check(!!window.document.getElementById("restart-diag"), "bouton Recommencer le diagnostic présent");
   const acc2 = JSON.parse(LS.getItem("sobre.accounts.v1")).find(a => a.email === "test@example.fr");
   check(acc2.diagnostic && acc2.diagnostic.done === true, "diagnostic enregistré sur le compte");
 
@@ -110,6 +111,19 @@ function select(name, value, scope = document) {
   submit(pf);
   await lsleep(30);
   check(window.document.body.textContent.includes("Projet de test IA"), "projet visible dans la liste");
+  // suppression du projet puis recréation pour la suite
+  const delBtn = window.document.querySelector("[data-del]");
+  click(delBtn);
+  await lsleep(20);
+  const confirmYes = window.document.querySelector('[data-act="yes"]');
+  click(confirmYes);
+  await lsleep(30);
+  check(!window.document.querySelector("[data-del]") || !window.document.body.textContent.includes("Projet de test IA"), "suppression d'un projet fonctionnelle");
+  click(window.document.getElementById("btn-new"));
+  const pf2 = window.document.getElementById("project-form");
+  input(pf2, "name", "Projet de test IA");
+  submit(pf2);
+  await lsleep(30);
 
   // recherche + filtre
   const search = window.document.getElementById("search");
@@ -189,7 +203,16 @@ function select(name, value, scope = document) {
   await lsleep(30);
   check(window.document.body.textContent.includes("Assistant IA pour le service client"), "comparaison démo : projets visibles");
 
-  console.log(process.exitCode ? "SMOKE TEST: ÉCHECS" : "SMOKE TEST: TOUT EST OK");
+  // garde d'authentification : route protégée hors session
+  LS.removeItem("sobre.session.v1");
+  go("#/tableau-de-bord");
+  await lsleep(30);
+  check(window.location.hash.includes("/connexion"), "route protégée : redirection vers la connexion");
+  go("#/orientation");
+  await lsleep(30);
+  check(window.document.body.textContent.includes("exemples fictifs"), "orientation consultable hors connexion (découverte)");
+
+    console.log(process.exitCode ? "SMOKE TEST: ÉCHECS" : "SMOKE TEST: TOUT EST OK");
 })();
 
 function lsleep(ms) { return new Promise(r => setTimeout(r, ms)); }

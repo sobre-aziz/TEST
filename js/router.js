@@ -26,9 +26,19 @@ const Router = (() => {
       location.hash = "#/connexion";
       return;
     }
-    document.getElementById("root").innerHTML = route.render(...params);
-    window.scrollTo(0, 0);
-    if (route.after) route.after(...params);
+    try {
+      document.getElementById("root").innerHTML = route.render(...params);
+      window.scrollTo(0, 0);
+      if (route.after) route.after(...params);
+    } catch (err) {
+      console.error("Erreur de rendu Sobre :", err);
+      document.getElementById("root").innerHTML =
+        `<div class="auth-wrap"><div class="auth-card"><div class="card">
+           <h2 style="margin:0 0 8px">Une erreur inattendue est survenue</h2>
+           <p class="hint" style="margin:0 0 16px">Vos données enregistrées ne sont pas affectées. Vous pouvez revenir à l'accueil ou recharger la page.</p>
+           <a class="btn btn-primary" href="#/">Retour à l'accueil</a>
+         </div></div></div>`;
+    }
   }
 
   function start() {

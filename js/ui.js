@@ -5,6 +5,7 @@ const UI = {
     const wrap = document.getElementById("toast-wrap");
     const el = document.createElement("div");
     el.className = `toast ${type}`;
+    el.setAttribute("role", "alert");
     el.textContent = msg;
     wrap.appendChild(el);
     setTimeout(() => el.remove(), 3400);

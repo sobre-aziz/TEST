@@ -1,0 +1,15 @@
+{
+  "name": "sobre-beta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sobre — bêta : plateforme d'orientation et de pilotage des projets d'IA des PME (application statique, stockage navigateur).",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "check": "node test/check-syntax.js",
+    "test": "node test/smoke.js",
+    "test:all": "npm run check && npm run test"
+  },
+  "devDependencies": {
+    "jsdom": "^24.0.0"
+  }
+}

@@ -8,9 +8,21 @@ Prototype bêta fonctionnel : application web statique (HTML / CSS / JavaScript 
 Ouvrir `index.html` dans un navigateur, ou servir le dossier :
 
 ```bash
-python3 -m http.server 8000
-# puis http://localhost:8000
+npm start   # équivaut à : python3 -m http.server 8000
 ```
+
+## Développer / tester
+
+```bash
+npm install
+npm run check   # syntaxe de tous les scripts
+npm test        # parcours complet simulé (jsdom)
+npm run test:all
+```
+
+La CI (GitHub Actions) exécute ces vérifications sur chaque push et PR.
+
+👉 **L'organisation du code, le modèle de données et les points d'extension (backend, migrations, nouvelles pages) sont documentés dans [ARCHITECTURE.md](ARCHITECTURE.md).**
 
 ## Compte de démonstration
 

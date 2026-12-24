@@ -1,8 +1,7 @@
 "use strict";
 
 const ProjectsPage = (() => {
-  const SERVICES = ["Administration et finance", "Commercial / marketing", "Service client", "Production / opérations", "Ressources humaines", "Logistique", "Direction / stratégie", "Autre"];
-  const PRIORITIES = ["Haute", "Moyenne", "Basse"];
+  const { services: SERVICES, priorities: PRIORITIES } = CONFIG;
 
   const blank = () => ({
     id: Store.uid(), name: "", description: "", problem: "", goal: "", service: "",

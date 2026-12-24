@@ -104,26 +104,34 @@ const Store = (() => {
   ];
 
   function seedDemo() {
+    migrate();
     const accounts = read(K_ACCOUNTS, []);
     if (!accounts.some(a => a.id === DEMO.id)) {
-      accounts.push({ ...DEMO, salt: "demo", passHash: DEMO_HASH_PLACEHOLDER });
+      accounts.push({ ...DEMO, salt: "demo", passHash: DEMO_PASS_HASH });
       write(K_ACCOUNTS, accounts);
       write(projectsKey(DEMO.id), DEMO_PROJECTS);
     }
   }
 
-  /* Mot de passe de démo : "demo1234" — hashé à la création ci-dessous si crypto disponible. */
-  const DEMO_HASH_PLACEHOLDER = "";
+  /* Mot de passe de démo : "demo1234" — haché (SHA-256 de "demo::demo1234", sel = "demo").
+     Précalculé pour éviter toute course de données au premier chargement. */
+  const DEMO_PASS_HASH = "e2eba27988259b026c87b34d55532ac5f2c75d4ecf461b9a372fc3d0b286fec6";
 
-  async function ensureDemoHash() {
-    const accounts = read(K_ACCOUNTS, []);
-    const d = accounts.find(a => a.id === DEMO.id);
-    if (d && !d.passHash) {
-      d.passHash = await hashPassword("demo1234", d.salt);
-      write(K_ACCOUNTS, accounts);
-    }
-  }
 
+/* ------------------------------------------------------------------ */
+/* Gestion de version du schéma local : toute évolution future du     */
+/* format des données ajoute une migration ci-dessous (sans risque    */
+/* pour les données déjà enregistrées chez les utilisateurs de la     */
+/* bêta).                                                              */
+/* ------------------------------------------------------------------ */
+const SCHEMA_VERSION = 1;
+const K_SCHEMA = "sobre.schema.v1";
+function migrate() {
+  const current = read(K_SCHEMA, 0);
+  if (current >= SCHEMA_VERSION) return;
+  /* v0 -> v1 : rien à transformer, pose simplement le marqueur. */
+  write(K_SCHEMA, SCHEMA_VERSION);
+}
   return {
     uid,
     hashPassword,
@@ -152,18 +160,12 @@ const Store = (() => {
     },
     project(accountId, projectId) { return this.projects(accountId).find(p => p.id === projectId) || null; },
     seedDemo,
-    ensureDemoHash,
     projectKey
   };
   function projectKey(id) { return `sobre.projects.${id}`; }
 })();
 
-const STATUS = {
-  "Idée": "idea", "À étudier": "study", "À prioriser": "prioritize",
-  "En recherche de prestataire": "search", "En cours": "progress",
-  "Terminé": "done", "Abandonné": "dropped"
-};
-const STATUS_LIST = Object.keys(STATUS);
+const STATUS = CONFIG.status;
 
 const fmtEUR = (n) => (n === "" || n == null || isNaN(Number(n)))
   ? "—"
