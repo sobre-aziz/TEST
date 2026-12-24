@@ -225,6 +225,11 @@ function select(name, value, scope = document) {
   go("#/mes-projets/comparer");
   await lsleep(30);
   check(window.document.body.textContent.includes("Assistant IA pour le service client"), "comparaison démo : projets visibles");
+  // régression : page Orientation rendue DANS l'application (connecté au compte démo)
+  go("#/orientation");
+  await lsleep(30);
+  check(!!window.document.querySelector(".sidebar") && window.document.querySelectorAll("[data-device]").length === 9, "orientation (connecté démo) : contenu affiché dans le shell, 9 dispositifs");
+  check([...window.document.querySelectorAll("section h2")].some(h => h.textContent.includes("Dispositifs publics")), "orientation (connecté démo) : section dispositifs publics présente");
 
   // garde d'authentification : route protégée hors session
   LS.removeItem("sobre.session.v1");
