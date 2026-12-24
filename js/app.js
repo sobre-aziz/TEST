@@ -1,8 +1,15 @@
 "use strict";
 
-function AppShell(title, subtitle, active, contentHtml) {
+function AppShell(title, subtitle, active, contentHtml, opts = {}) {
   const acc = Store.currentAccount();
+  document.title = `${title} · Sobre`;
   const placeholder = contentHtml === undefined ? "<!--CONTENT-->" : contentHtml;
+  const breadcrumb = opts.breadcrumb
+    ? `<div class="breadcrumb">${opts.breadcrumb.map((b, i) =>
+        (b.href ? `<a href="${b.href}">${esc(b.label)}</a>` : `<span>${esc(b.label)}</span>`) +
+        (i < opts.breadcrumb.length - 1 ? '<span class="sep">›</span>' : "")
+      ).join("")}</div>`
+    : "";
   return `
 <div class="app-shell">
   <aside class="sidebar">
@@ -16,15 +23,18 @@ function AppShell(title, subtitle, active, contentHtml) {
     </nav>
     <div class="side-footer">
       <div style="font-weight:600;color:#E8ECF4;margin-bottom:2px">${esc(acc.company)}</div>
+      <div style="font-size:12px;margin-bottom:2px">${esc(acc.email)}</div>
       ${acc.demo ? `<div style="margin-bottom:6px">Compte de démonstration — données fictives</div>` : ""}
       <a href="#/deconnexion">Se déconnecter</a>
     </div>
   </aside>
-  <div class="main">
+  <div class="main" id="main-content">
+    <a class="skip-link" href="#main-content" onclick="document.getElementById('main-content').scrollIntoView();return false;">Aller au contenu</a>
     <header class="main-header"><div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:16px">
       <div><h1>${esc(title)}</h1><div class="sub">${subtitle}</div></div>
       <div class="hint" style="text-align:right">Bêta Sobre<br>Données enregistrées dans ce navigateur uniquement.</div>
     </div></header>
+    ${breadcrumb ? `<div class="content" style="padding:14px 0 0"><div class="container">${breadcrumb}</div></div>` : ""}
     ${placeholder}
   </div>
 </div>`;
@@ -47,6 +57,7 @@ function AppShell(title, subtitle, active, contentHtml) {
   Router.register("orientation", () => OrientationPage.render(), { auth: false });
   Router.register("suivi", (id) => id ? FollowupPage.detail(id) : FollowupPage.list(), { auth: true });
 
+  Router.after("", () => PublicPage.landingAfter());
   Router.after("diagnostic", (p) => DiagnosticPage.after(p));
   Router.after("mes-projets", (v) => ProjectsPage.after(v));
   Router.after("orientation", () => OrientationPage.after());

@@ -54,6 +54,14 @@ const DashboardPage = (() => {
       return AppShell("Tableau de bord", `${esc(acc.company)} · ${esc(acc.size)}`, "tableau-de-bord", `
 <div class="content"><div class="container page">
   ${demoNotice}
+  <div class="next-step" style="margin-bottom:18px">
+    <div class="ns-ico">➜</div>
+    <div style="flex:1;min-width:220px">
+      <h3>Votre prochaine étape</h3>
+      <p>${esc(ns.text)}</p>
+    </div>
+    <a class="btn btn-accent" href="${ns.cta}">${esc(ns.label)} →</a>
+  </div>
   <div class="grid cols-4">
     <div class="card kpi"><div class="ico-circle">▦</div><div class="num">${t.all}</div><div class="lbl">Projets IA au total</div></div>
     <div class="card kpi"><div class="ico-circle">◌</div><div class="num">${t.thinking}</div><div class="lbl">Projets en réflexion</div></div>
@@ -68,10 +76,14 @@ const DashboardPage = (() => {
   </div>
 
   <div class="grid cols-2" style="margin-top:18px;align-items:stretch">
-    <div class="card" style="border-left:3px solid var(--accent-strong)">
-      <h3>Votre prochaine étape</h3>
-      <p class="hint" style="margin:4px 0 14px">${esc(ns.text)}</p>
-      <a class="btn btn-accent btn-sm" href="${ns.cta}">${esc(ns.label)}</a>
+    <div class="card">
+      <h3>Bien démarrer avec Sobre</h3>
+      <ul class="checklist" style="margin-top:8px">
+        <li class="${d && d.done ? "done" : ""}"><span class="tick">✔</span><span>Répondre au diagnostic (6 questions)</span></li>
+        <li class="${projects.length ? "done" : ""}"><span class="tick">✔</span><span>Créer un premier projet IA</span></li>
+        <li class="${projects.some(p => p.scores && Object.values(p.scores).some(v => v > 0)) ? "done" : ""}"><span class="tick">✔</span><span>Noter vos projets pour les comparer</span></li>
+        <li class="${projects.some(p => (p.history || []).length > 1) ? "done" : ""}"><span class="tick">✔</span><span>Suivre l'avancement d'un projet</span></li>
+      </ul>
     </div>
     <div class="card">
       <h3>Votre situation IA</h3>
