@@ -64,6 +64,14 @@ Toute la persistance passe par l'API unique du module `Store` (`accounts`, `find
 
 Bonnes pratiques déjà en place à conserver : échappement systématique (`esc()`), mots de passe hachés, garde d'authentification au routeur, dégradation propre (page d'erreur + toast).
 
+## Règle de mise en ligne (anti-cache)
+
+`js/app-version.js` définit `APP_VERSION`, affichée dans la barre latérale de l'application.
+**À chaque mise en ligne** : incrémenter `APP_VERSION` **et** les paramètres `?v=` des balises
+`<script>` de `index.html` (même valeur). Cela force les navigateurs à recharger les fichiers
+modifiés — sans cela, un visiteur peut conserver une version obsolète jusqu'à 10 minutes
+(cache GitHub Pages), voire plus selon le navigateur.
+
 ## Tests et CI
 
 ```bash

@@ -23,6 +23,7 @@ function AppShell(title, subtitle, active, contentHtml, opts = {}) {
     </nav>
     <div class="side-footer">
       <div style="font-weight:600;color:#E8ECF4;margin-bottom:2px">${esc(acc.company)}</div>
+      <div style="font-size:11px;color:#7E8CA3;margin-bottom:6px">Sobre bêta — version ${esc(APP_VERSION)}</div>
       <div style="font-size:12px;margin-bottom:2px">${esc(acc.email)}</div>
       ${acc.demo ? `<div style="margin-bottom:6px">Compte de démonstration — données fictives</div>` : ""}
       <a href="#/deconnexion">Se déconnecter</a>
