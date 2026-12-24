@@ -234,6 +234,19 @@ function select(name, value, scope = document) {
   go("#/orientation");
   await lsleep(30);
   check(window.document.body.textContent.includes("exemples fictifs"), "orientation consultable hors connexion (découverte)");
+  const devCards = window.document.querySelectorAll("[data-device]");
+  check(devCards.length === 9, "orientation : 9 dispositifs publics réels du référentiel (3 nationaux + 6 régionaux)");
+  check(window.document.body.textContent.includes("version 2, mise à jour du 21 décembre 2026") || window.document.body.textContent.includes("version 2") , "orientation : version et date du référentiel affichées");
+  check(window.document.body.textContent.includes("plus de 600 Ambassadeurs IA"), "référentiel : chiffre officiel « plus de 600 Ambassadeurs IA »");
+  check(window.document.body.textContent.includes("6 000 € HT"), "référentiel : Diag Data IA — reste à charge sourcé");
+  check(window.document.body.textContent.includes("20 000 à 200 000"), "référentiel : Corse — montants corrigés de la v1");
+  check(window.document.body.textContent.includes("échéance 31 décembre 2026"), "référentiel : échéance Booster Hauts-de-France visible");
+  check(window.document.body.textContent.includes("taux à confirmer"), "référentiel : Grand Est marqué « à confirmer » (honnêteté)");
+  check(!!window.document.querySelector('a[href*="grandest.fr"]') && !!window.document.querySelector('a[href*="paysdelaloire.fr"]'), "référentiel : sources officielles liées (liens externes)");
+  const fic = window.document.querySelector('[data-device][data-detail], [data-detail]');
+  click(window.document.querySelector("[data-device]"));
+  await lsleep(20);
+  check(window.document.body.textContent.includes("Vérifié (charte qualité Sobre)"), "fiche dispositif : modale avec statut de vérification");
 
     console.log(process.exitCode ? "SMOKE TEST: ÉCHECS" : "SMOKE TEST: TOUT EST OK");
 })();

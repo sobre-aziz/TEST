@@ -120,7 +120,8 @@ ${topbar(!!Store.currentAccount())}
   <div class="grid cols-3">
     <div class="card">
       <h3>Un référentiel des dispositifs publics</h3>
-      <p class="hint">Référentiel des dispositifs publics d'accompagnement de l'IA en France — version 2, décembre 2026, construit avec une charte de vérification des sources.</p>
+      <p class="hint">Référentiel des dispositifs publics d'accompagnement de l'IA en France — ${esc(REFERENTIEL.version)}, mise à jour du ${esc(REFERENTIEL.miseAJour)}, construit avec une charte de vérification des sources (deux sources concordantes dont une officielle ; statut, reste à charge et limite de couverture documentés).</p>
+      <p style="margin:10px 0 0"><a class="btn btn-outline btn-sm" href="#/orientation">Consulter les dispositifs vérifiés →</a></p>
     </div>
     <div class="card">
       <h3>Une phase de test terrain</h3>
