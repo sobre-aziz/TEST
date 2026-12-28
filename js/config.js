@@ -160,15 +160,15 @@ const REFERENTIEL = {
     {
       name: "Booster TPE Numérique (CCI Hauts-de-France)",
       scope: "Région", region: "Hauts-de-France",
-      description: "Accompagnement numérique en deux étapes, d'une valeur de 1 000 à 1 200 € HT, pris en charge à 100 % par la Région et le FEDER jusqu'au 31/12/2026 (reste 150 € HT si déjà bénéficiaire en 2025).",
-      statut: "Ouvert — échéance 31 décembre 2026",
-      resteACharge: "0 € (100 % financé) jusqu'au 31/12/2026",
+      description: "Accompagnement numérique en deux étapes, d'une valeur de 1 000 à 1 200 € HT, pris en charge à 100 % par la Région et le FEDER jusqu'au 31/12/2026 (reste 150 € HT si déjà bénéficiaire en 2025). Échéance imminente : la gratuité prend fin le 31/12/2026 ; les conditions 2027 ne sont pas encore publiées.",
+      statut: "Ouvert — échéance le 31/12/2026",
+      resteACharge: "0 € (100 % financé) jusqu'au 31/12/2026 — conditions 2027 à confirmer",
       verified: true,
       sources: [
         { label: "CCI Hauts-de-France — Booster numérique", url: "https://hautsdefrance.cci.fr/solutions/booster-numerique/" },
         { label: "les-aides.fr — Booster TPE numérique", url: "https://les-aides.fr/aide/SFRP3w/cci-hauts-de-france/booster-tpe-numerique.html" }
       ],
-      note: "Gratuité expirant le 31/12/2026 : statut à re-vérifier début janvier 2027."
+      note: "Gratuité prenant fin le 31/12/2026 : si vous lisez cette fiche après cette date, vérifiez les nouvelles conditions sur la page CCI Hauts-de-France liée ci-dessous avant de vous engager."
     },
     {
       name: "Impresa Sì — volet investissement PME (ADEC, Corse)",

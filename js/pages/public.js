@@ -7,7 +7,7 @@
  * NB_ENTRETIENS ci-dessous — ce sont les seules valeurs à maintenir.
  * ========================================================================= */
 const VITRINE = {
-  contactEmail: "contact@sobre.example",   // ⚠️ à remplacer par l'adresse réelle
+  contactEmail: "Telliliaziz5@gmail.com",
   nbEntretiens: 0,                         // ⚠️ à mettre à jour au fil des entretiens
   statut: "Projet en phase de test, décembre 2026",
   versionSite: "version 1 du site"
@@ -199,8 +199,9 @@ ${topbar(!!Store.currentAccount())}
     mentions() {
       return this.legalPage("Mentions légales", `
 <p><strong>Sobre</strong> — projet d'accompagnement des PME françaises vers l'intelligence artificielle, en phase de test.</p>
-<p>Porteur : étudiant-entrepreneur (statut SNEE), incubé chez <strong>Pépite Clermont Auvergne</strong>.<br>
+<p>Porteur : <strong>Tellili Aziz</strong>, étudiant-entrepreneur (statut SNEE), incubé chez <strong>Pépite Clermont Auvergne</strong>.<br>
 Contact : <a href="mailto:${VITRINE.contactEmail}">${VITRINE.contactEmail}</a></p>
+<p>Hébergement du site : <strong>GitHub Pages</strong> (GitHub, Inc., 88 Colin P Kelly Junior Street, San Francisco, Californie 94107, États-Unis).</p>
 <p>Sobre ne vend aucune prestation. Le site ne collecte aucune donnée via formulaire ; il ne contient aucun traceur. Le prototype accessible sur ce site enregistre les informations saisies uniquement dans le stockage local du navigateur de l'utilisateur — rien n'est transmis à un serveur.</p>
 <p>${VITRINE.statut} — ${VITRINE.versionSite}.</p>`);
     },

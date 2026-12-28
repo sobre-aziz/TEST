@@ -41,6 +41,9 @@ const AuthPage = (() => {
   </div>
   <button class="btn btn-accent" type="submit" style="width:100%;margin-top:6px">Créer mon espace et démarrer le diagnostic</button>
 </form>
+<div class="notice warn" style="margin-top:16px">
+  <span><strong>Testeurs, notez-le bien :</strong> toutes vos données (profil, diagnostic, projets, suivi) seront enregistrées <strong>uniquement dans le stockage local de ce navigateur</strong>. Elles ne sont ni transmises, ni sauvegardées ailleurs — elles peuvent être <strong>perdues</strong> si vous videz le stockage du navigateur, changez d'appareil ou de navigateur. N'y saisissez aucune donnée confidentielle.</span>
+</div>
 <p style="text-align:center;margin:16px 0 0;font-size:14px">Déjà un compte ? <a href="#/connexion">Se connecter</a></p>
 <p style="text-align:center;margin:6px 0 0;font-size:13.5px;color:var(--ink-muted)">Essayer la démo : <a href="#/connexion">compte de démonstration</a></p>`);
     },
@@ -101,6 +104,9 @@ const AuthPage = (() => {
   <div class="field"><label>Mot de passe</label><input name="password" type="password" required></div>
   <button class="btn btn-primary" type="submit" style="width:100%">Se connecter</button>
 </form>
+<div class="notice warn" style="margin-top:16px">
+  <span><strong>Testeurs, notez-le bien :</strong> toutes vos données (profil, diagnostic, projets, suivi) sont enregistrées <strong>uniquement dans le stockage local de ce navigateur</strong>. Elles ne sont ni transmises, ni sauvegardées ailleurs — elles peuvent être <strong>perdues</strong> si vous videz le stockage du navigateur, changez d'appareil ou de navigateur. N'y saisissez aucune donnée confidentielle.</span>
+</div>
 <div class="notice" style="margin-top:18px">
   <button class="btn btn-outline" id="demo-login" style="width:100%;margin-top:16px">Découvrir la démonstration (données fictives)</button>
   <span>La démonstration ouvre une entreprise fictive de 60 salariés, trois projets préremplis — le moyen le plus rapide de voir ce que Sobre apporte.</span>

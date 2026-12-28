@@ -54,6 +54,7 @@ const DashboardPage = (() => {
       return AppShell("Tableau de bord", `${esc(acc.company)} · ${esc(acc.size)}`, "tableau-de-bord", `
 <div class="content"><div class="container page">
   ${demoNotice}
+  ${acc.demo ? "" : `<div class="notice" style="margin-bottom:14px"><span><strong>Testeur, gardez-le en tête :</strong> vos données restent dans ce navigateur uniquement et peuvent être perdues si son stockage est vidé ou si vous changez d'appareil. <a href="#/mentions-legales">En savoir plus</a></span></div>`}
   <div class="next-step" style="margin-bottom:18px">
     <div class="ns-ico">➜</div>
     <div style="flex:1;min-width:220px">
