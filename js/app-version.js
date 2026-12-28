@@ -6,4 +6,4 @@
  * cela force les navigateurs à recharger les fichiers modifiés (anti-cache).
  * La version est affichée dans le pied de la barre latérale de l'application.
  * ========================================================================= */
-var APP_VERSION = "2026.12.24-5";
+var APP_VERSION = "2026.12.24-6";
