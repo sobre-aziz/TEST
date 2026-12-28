@@ -54,6 +54,12 @@ function select(name, value, scope = document) {
     const allScriptTags = [...html.matchAll(/<script\b([^>]*)><\/script>/g)].map(m => m[1]);
     const sansDefer = allScriptTags.filter(a => !a.includes("defer"));
     check(sansDefer.length === 0, "chargement : tous les scripts sont en defer (pas de page blanche)");
+    check(/<link rel="stylesheet" href="css\/styles.css(\?v=[^"]*)?">/.test(html), "chargement : feuille de style CSS présente (design affiché)");
+    check(fs.existsSync(path.join(root, "css/styles.css")), "chargement : le fichier CSS existe bien");
+    const filesRefs = [...html.matchAll(/<script src="([^"?]+)"/g)].map(m => m[1]);
+    check(filesRefs.every(f => fs.existsSync(path.join(root, f))), "chargement : tous les scripts référencés existent");
+    const versions = [...html.matchAll(/href="[^"]*\?v=([^"]+)"/g)].map(m => m[1]);
+    check(new Set(versions).size === 1 && versions[0] === "2026.12.24-6", "chargement : versions anti-cache cohérentes (scripts + CSS)");
   }
   const heroTxt = window.document.querySelector(".hero h1").textContent;
   check(heroTxt.includes("comprend ses besoins en IA"), "vitrine : promesse exacte affichée");
