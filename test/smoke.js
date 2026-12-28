@@ -62,11 +62,14 @@ function select(name, value, scope = document) {
   check(!!window.document.querySelector('a[href="#/connexion"].btn-outline'), "vitrine : lien « Voir le prototype — bêta » visible dans le menu");
   check(window.document.querySelectorAll(".nav-anchor").length >= 5, "vitrine : navigation par ancres complète");
   check(window.document.body.textContent.includes("SNEE"), "vitrine : statut SNEE / Pépite mentionné");
+  check(window.document.body.textContent.includes("Telliliaziz5@gmail.com"), "vitrine : adresse e-mail réelle affichée");
+  check(!!window.document.querySelector('.hero a[href^="mailto:Telliliaziz5@gmail.com"]'), "vitrine : bouton Discuter du projet vers la vraie adresse");
 
   // 2. Inscription
   go("#/inscription");
   const form = window.document.getElementById("register-form");
   check(!!form, "formulaire d'inscription rendu");
+  check(window.document.body.textContent.includes("Testeurs, notez-le bien") && window.document.body.textContent.includes("peuvent être"), "inscription : avertissement testeurs (données locales, perte possible)");
   input(form, "company", "Test SARL");
   select("sector", "Commerce / distribution", form);
   input(form, "location", "Nantes");
@@ -231,7 +234,18 @@ function select(name, value, scope = document) {
   go("#/orientation");
   await lsleep(30);
   check(!!window.document.querySelector(".sidebar") && window.document.querySelectorAll("[data-device]").length === 9, "orientation (connecté démo) : contenu affiché dans le shell, 9 dispositifs");
+  check(!!window.document.getElementById("burger"), "application : bouton menu mobile (burger) présent");
+  click(window.document.getElementById("burger"));
+  check(window.document.querySelector(".sidebar").classList.contains("open"), "application : le burger ouvre le menu");
+  click(window.document.getElementById("burger"));
+  check(window.document.body.textContent.includes("échéance le 31/12/2026"), "référentiel : fiche Hauts-de-France actualisée (échéance mise en évidence)");
   check([...window.document.querySelectorAll("section h2")].some(h => h.textContent.includes("Dispositifs publics")), "orientation (connecté démo) : section dispositifs publics présente");
+
+  go("#/mentions-legales");
+  await lsleep(30);
+  check(window.document.body.textContent.includes("Tellili Aziz"), "mentions légales : nom du porteur");
+  check(window.document.body.textContent.includes("GitHub Pages"), "mentions légales : hébergeur mentionné");
+  check(window.document.body.textContent.includes("Telliliaziz5@gmail.com"), "mentions légales : e-mail réel");
 
   // garde d'authentification : route protégée hors session
   LS.removeItem("sobre.session.v1");
@@ -247,7 +261,7 @@ function select(name, value, scope = document) {
   check(window.document.body.textContent.includes("plus de 600 Ambassadeurs IA"), "référentiel : chiffre officiel « plus de 600 Ambassadeurs IA »");
   check(window.document.body.textContent.includes("6 000 € HT"), "référentiel : Diag Data IA — reste à charge sourcé");
   check(window.document.body.textContent.includes("20 000 à 200 000"), "référentiel : Corse — montants corrigés de la v1");
-  check(window.document.body.textContent.includes("échéance 31 décembre 2026"), "référentiel : échéance Booster Hauts-de-France visible");
+  check(window.document.body.textContent.includes("échéance le 31/12/2026"), "référentiel : échéance Booster Hauts-de-France visible");
   check(window.document.body.textContent.includes("taux à confirmer"), "référentiel : Grand Est marqué « à confirmer » (honnêteté)");
   check(!!window.document.querySelector('a[href*="grandest.fr"]') && !!window.document.querySelector('a[href*="paysdelaloire.fr"]'), "référentiel : sources officielles liées (liens externes)");
   const fic = window.document.querySelector('[data-device][data-detail], [data-detail]');

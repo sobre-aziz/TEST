@@ -12,6 +12,8 @@ function AppShell(title, subtitle, active, contentHtml, opts = {}) {
     : "";
   return `
 <div class="app-shell">
+  <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
   <aside class="sidebar">
     <div class="brand"><span class="logo">S</span><span>SOBRE</span></div>
     <nav>
@@ -67,6 +69,26 @@ function AppShell(title, subtitle, active, contentHtml, opts = {}) {
   Router.after("suivi", (id) => {
     const acc = Store.currentAccount();
     if (acc && id && Store.project(acc.id, id)) FollowupPage.bindDetailButtons(acc, id);
+  });
+
+  /* Menu mobile (téléphone) : délégation globale, survit aux re-rendus de pages. */
+  document.addEventListener("click", (e) => {
+    const burger = e.target.closest("#burger");
+    const overlay = e.target.closest("#sidebar-overlay");
+    const sidebar = document.querySelector(".sidebar");
+    const ov = document.getElementById("sidebar-overlay");
+    if (burger && sidebar) {
+      const isOpen = sidebar.classList.toggle("open");
+      ov.classList.toggle("show", isOpen);
+      burger.setAttribute("aria-expanded", String(isOpen));
+    } else if (overlay && sidebar) {
+      sidebar.classList.remove("open");
+      ov.classList.remove("show");
+      document.getElementById("burger").setAttribute("aria-expanded", "false");
+    } else if (e.target.closest(".sidebar nav a") && sidebar) {
+      sidebar.classList.remove("open");
+      if (ov) ov.classList.remove("show");
+    }
   });
 
   Router.start();
