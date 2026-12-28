@@ -21,7 +21,7 @@ class LocalStorage {
 }
 window.localStorage = new LocalStorage();
 
-const scripts = [...html.matchAll(/<script src="([^"?]+)\?v=[^"]*"><\/script>/g), ...html.matchAll(/<script src="([^"?]+)"><\/script>/g)].map(m => m[1]);
+const scripts = [...html.matchAll(/<script src="([^"]+?)"[^>]*><\/script>/g)].map(m => m[1].split("?")[0]);
   const checkAssert = (cond, msg) => { if (!cond) { console.log("check manquant: " + msg); } };
   checkAssert(new Set(scripts).size >= 13, "tous les scripts chargés avec anti-cache");
 const all = scripts.map(s => fs.readFileSync(path.join(root, s), "utf8")).join("\n;\n");
@@ -50,6 +50,11 @@ function select(name, value, scope = document) {
   await lsleep(30);
 
   // 1. Landing publique
+  {
+    const allScriptTags = [...html.matchAll(/<script\b([^>]*)><\/script>/g)].map(m => m[1]);
+    const sansDefer = allScriptTags.filter(a => !a.includes("defer"));
+    check(sansDefer.length === 0, "chargement : tous les scripts sont en defer (pas de page blanche)");
+  }
   const heroTxt = window.document.querySelector(".hero h1").textContent;
   check(heroTxt.includes("comprend ses besoins en IA"), "vitrine : promesse exacte affichée");
   check(!!window.document.querySelector('.hero a[href^="mailto:"]'), "vitrine : bouton discret mailto « Discuter du projet »");
