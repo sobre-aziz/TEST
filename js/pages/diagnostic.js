@@ -17,7 +17,7 @@ const DiagnosticPage = (() => {
       id: "blockers", multi: true, title: "Quels sont vos principaux freins ?",
       options: ["Manque de connaissances", "Manque de temps", "Manque de budget", "Difficulté à identifier les bons prestataires", "Difficulté à mesurer les bénéfices", "Difficulté à prioriser les projets", "Manque de compétences internes"]
     },
-    { id: "hasProjects", title: "Avez-vous des projets IA identifiés ?", options: ["Oui", "Non", "Plusieurs projets"] },
+    { id: "hasProjects", title: "Avez-vous des projets IA identifiés ?", options: ["Non", "Oui, un seul", "Oui, plusieurs"] },
     { id: "budget", title: "Quel budget envisagez-vous ?", options: CONFIG.budgets }
   ];
 
@@ -86,7 +86,7 @@ const DiagnosticPage = (() => {
 
   <h3 style="margin-top:8px">Pistes de réflexion pour la suite</h3>
   <ul class="problems" style="padding-left:8px">
-    ${goals.includes("Automatiser certaines tâches") || answers.hasProjects === "Plusieurs projets"
+    ${goals.includes("Automatiser certaines tâches") || answers.hasProjects === "Oui, plusieurs"
       ? `<li>Vous avez plusieurs pistes : commencez par <strong>comparer vos projets</strong> (importance, bénéfice, coût, facilité) dans la page « Mes projets » pour décider lequel lancer en premier.</li>` : ""}
     ${blockers.includes("Difficulté à identifier les bons prestataires") || !uses
       ? `<li>La page <strong>« Orientation »</strong> présente des catégories d'accompagnement (conseil, formation, dispositifs publics, solutions technologiques) pour vous repérer.</li>` : ""}

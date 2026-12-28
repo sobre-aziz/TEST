@@ -354,17 +354,23 @@ select:focus-visible, textarea:focus-visible, .choice:focus-within {
   .beta-tag { display: none; }
 }
 
-/* ---------- Mobile (375 px) : menu vitrine compact (une ligne défilante) ---------- */
+/* ---------- Mobile (375 px) : menu vitrine en burger ---------- */
+.vitrine-burger {
+  display: none; background: var(--night); color: #fff; border: none; border-radius: 10px;
+  padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; align-items: center; gap: 6px;
+}
 @media (max-width: 640px) {
-  .topbar .inner { padding: 8px 0; gap: 6px; }
-  .topbar nav {
-    display: flex; gap: 2px; align-items: center; flex-wrap: nowrap;
-    overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch;
+  .topbar { position: relative; }
+  .topbar .inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+  .vitrine-burger { display: inline-flex; }
+  #vitrine-nav { display: none; }
+  #vitrine-nav.open {
+    display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow); padding: 10px 14px;
   }
-  .topbar nav::-webkit-scrollbar { display: none; }
-  .nav-anchor { padding: 6px 8px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
-  .topbar nav .btn { flex-shrink: 0; }
-  .topbar nav .btn-sm { padding: 6px 10px; font-size: 13px; }
+  #vitrine-nav .btn { width: 100%; justify-content: center; }
 }
 
 /* ---------- Mobile (375 px) : tables en cartes (pas de défilement horizontal) ---------- */
@@ -389,6 +395,10 @@ select:focus-visible, textarea:focus-visible, .choice:focus-within {
   .tbl td:empty { display: none; }
   .tbl td .hint { display: none; }
   .tbl td .btn { margin: 2px 0; }
+  .tbl td[data-label="Actions"] { flex-wrap: wrap; justify-content: flex-end; }
+}
+@media (min-width: 641px) {
+  .tbl td[data-label="Actions"] { white-space: nowrap; }
 }
 /* Images et contenus : jamais plus larges que l'écran */
 img { max-width: 100%; }

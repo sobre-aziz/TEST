@@ -20,6 +20,11 @@ class LocalStorage {
   removeItem(k) { delete this.sobre[k]; this.m.delete(k); }
 }
 window.localStorage = new LocalStorage();
+// Comptes à l'ancien format (avant v2) : la migration doit recartographier leurs réponses.
+window.localStorage.setItem("sobre.accounts.v1", JSON.stringify([
+  { id: "oldacc1", company: "Ancienne PME 1", email: "ancien1@example.fr", salt: "s", passHash: "x", demo: false, maturity: "", diagnostic: { done: true, step: 6, goals: [], usesAI: "Oui", tools: [], blockers: [], hasProjects: "Oui", budget: "" } },
+  { id: "oldacc2", company: "Ancienne PME 2", email: "ancien2@example.fr", salt: "s", passHash: "x", demo: false, maturity: "", diagnostic: { done: true, step: 6, goals: [], usesAI: "Non", tools: [], blockers: [], hasProjects: "Plusieurs projets", budget: "" } }
+]));
 
 const scripts = [...html.matchAll(/<script src="([^"]+?)"[^>]*><\/script>/g)].map(m => m[1].split("?")[0]);
   const checkAssert = (cond, msg) => { if (!cond) { console.log("check manquant: " + msg); } };
@@ -31,6 +36,14 @@ window.eval = () => {};
 const { localStorage: LS, document } = window;
 
 const check = (cond, msg) => { if (!cond) { console.error("✗ " + msg); process.exitCode = 1; } else console.log("✓ " + msg); };
+
+{
+  const accs = JSON.parse(window.localStorage.getItem("sobre.accounts.v1"));
+  const a1 = accs.find(a => a.id === "oldacc1");
+  const a2 = accs.find(a => a.id === "oldacc2");
+  check(a1 && a1.diagnostic.hasProjects === "Oui, un seul", "migration v2 : « Oui » → « Oui, un seul »");
+  check(a2 && a2.diagnostic.hasProjects === "Oui, plusieurs", "migration v2 : « Plusieurs projets » → « Oui, plusieurs »");
+}
 
 // ---- helpers ----
 function go(hash) {
@@ -80,6 +93,12 @@ function select(name, value, scope = document) {
     check(css.includes(".main-header .container") && css.includes("60px"), "mobile : en-tête dégagé du bouton ☰");
   }
   check(window.document.querySelectorAll(".nav-anchor").length >= 5, "vitrine : navigation par ancres complète");
+  const vBurger = window.document.getElementById("vitrine-burger");
+  check(!!vBurger && vBurger.getAttribute("aria-controls") === "vitrine-nav", "vitrine : bouton menu burger accessible (aria)");
+  click(vBurger);
+  check(window.document.getElementById("vitrine-nav").classList.contains("open"), "vitrine : le burger ouvre le menu");
+  click(window.document.querySelector(".nav-anchor"));
+  check(!window.document.getElementById("vitrine-nav").classList.contains("open"), "vitrine : le menu se ferme après un clic sur un lien");
   check(window.document.body.textContent.includes("SNEE"), "vitrine : statut SNEE / Pépite mentionné");
   check(window.document.body.textContent.includes("Telliliaziz5@gmail.com"), "vitrine : adresse e-mail réelle affichée");
   check(window.document.body.textContent.includes("Prototype prêt à être testé avec des PME pilotes"), "vitrine : honnêteté — prototype prêt à être testé");
@@ -110,6 +129,10 @@ function select(name, value, scope = document) {
   // 3. Diagnostic — 6 étapes
   for (let i = 0; i < 5; i++) {
     const card = window.document.querySelector(".diag-card");
+    if (i === 4) {
+      const labels = [...card.querySelectorAll(".choice")].map(c => c.textContent.trim());
+      check(labels.includes("Non") && labels.includes("Oui, un seul") && labels.includes("Oui, plusieurs"), "diagnostic : choix « Non / Oui, un seul / Oui, plusieurs »");
+    }
     check(!!card, `question ${i + 1} rendue`);
     const first = card.querySelector(".choice input");
     first.checked = true;
@@ -254,6 +277,7 @@ function select(name, value, scope = document) {
   go("#/mes-projets");
   await lsleep(30);
   const tds = window.document.querySelectorAll(".tbl td");
+  check(!window.document.body.innerHTML.includes('data-label="Actions" style="text-align:right;white-space:nowrap"'), "mobile : actions sans nowrap inline (boutons à la ligne)");
   check(tds.length === 0 || [...tds].every(td => td.hasAttribute("data-label")), "mobile : toutes les cellules de tableaux portent un data-label (mode cartes)");
   // régression : page Orientation rendue DANS l'application (connecté au compte démo)
   go("#/orientation");

@@ -7,9 +7,11 @@
     "start": "python3 -m http.server 8000",
     "check": "node test/check-syntax.js",
     "test": "node test/smoke.js",
-    "test:all": "npm run check && npm run test"
+    "test:all": "npm run check && npm test",
+    "test:overflow": "node test/overflow.js"
   },
   "devDependencies": {
-    "jsdom": "^31.0.1"
+    "jsdom": "^31.0.1",
+    "playwright": "^1.66.1"
   }
 }

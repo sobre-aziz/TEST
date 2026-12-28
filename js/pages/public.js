@@ -20,7 +20,8 @@ const PublicPage = (() => {
   <a href="#/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">
     <span style="font-weight:700;letter-spacing:.14em;font-size:17px">Sobre</span>
   </a>
-  <nav style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+  <button class="vitrine-burger" id="vitrine-burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="vitrine-nav">☰ Menu</button>
+  <nav id="vitrine-nav" style="display:flex;gap:6px;align-items:center;">
     <a class="nav-anchor" href="#" data-target="constat">Le constat</a>
     <a class="nav-anchor" href="#" data-target="methode">La méthode</a>
     <a class="nav-anchor" href="#" data-target="prototype">Le prototype</a>
@@ -162,6 +163,21 @@ ${topbar(!!Store.currentAccount())}
 </div></footer>`;
     },
 
+    bindMenu() {
+      /* Menu vitrine mobile : burger accessible au clavier.
+         Fermeture après un clic sur un lien, ou avec la touche Échap. */
+      const burger = document.getElementById("vitrine-burger");
+      const nav = document.getElementById("vitrine-nav");
+      if (!burger || !nav) return;
+      const close = () => { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); };
+      burger.onclick = () => {
+        const open = nav.classList.toggle("open");
+        burger.setAttribute("aria-expanded", String(open));
+      };
+      nav.querySelectorAll("a").forEach(a => a.addEventListener("click", close));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+    },
+
     landingAfter() {
       /* Repérage de la section visible dans le menu (scroll-spy) + défilement fluide. */
       const links = [...document.querySelectorAll(".nav-anchor")];
@@ -184,6 +200,7 @@ ${topbar(!!Store.currentAccount())}
       window.__sobreScrollSpy = setActive;
       window.addEventListener("scroll", setActive, { passive: true });
       setActive();
+      this.bindMenu();
     },
 
     legalPage(title, bodyHtml) {
