@@ -131,12 +131,12 @@ const ProjectsPage = (() => {
         : UI.empty({ icon: "▦", title: "Aucun projet pour le moment", text: "Créez votre premier projet IA : un nom, un problème à résoudre et un objectif suffisent pour commencer.", actionHtml: `<button class="btn btn-accent" id="btn-new">Ajouter un projet</button>` }))
       : `<table class="tbl"><thead><tr><th>Projet</th><th>Statut</th><th>Priorité</th><th>Budget</th><th>Score</th><th style="text-align:right">Actions</th></tr></thead><tbody>
         ${filtered.map(p => `<tr>
-          <td><strong>${esc(p.name)}</strong><div class="hint">${esc(p.service || "—")}</div></td>
-          <td>${UI.badge(p.status)}</td>
-          <td>${UI.priorityMark(p.priority)}</td>
-          <td>${fmtEUR(p.budget)}</td>
-          <td>${UI.priorityScore(p) ? `<strong>${UI.priorityScore(p)}</strong><span class="hint">/5</span>` : `<span class="notset">—</span>`}</td>
-          <td style="text-align:right;white-space:nowrap">
+          <td data-label="Projet"><strong>${esc(p.name)}</strong><div class="hint">${esc(p.service || "—")}</div></td>
+          <td data-label="Statut">${UI.badge(p.status)}</td>
+          <td data-label="Priorité">${UI.priorityMark(p.priority)}</td>
+          <td data-label="Budget">${fmtEUR(p.budget)}</td>
+          <td data-label="Score">${UI.priorityScore(p) ? `<strong>${UI.priorityScore(p)}</strong><span class="hint">/5</span>` : `<span class="notset">—</span>`}</td>
+          <td data-label="Actions" style="text-align:right;white-space:nowrap">
             <button class="btn btn-ghost btn-sm" data-score="${p.id}">Prioriser</button>
             <button class="btn btn-ghost btn-sm" data-edit="${p.id}">Modifier</button>
             <button class="btn btn-danger btn-sm" data-del="${p.id}">Supprimer</button>

@@ -56,7 +56,7 @@ ${topbar(!!Store.currentAccount())}
 <!-- 2. Le constat -->
 <section class="section alt" id="constat"><div class="container">
   <h2>Le constat</h2>
-  <p class="lead">Deux situations reviennent systématiquement chez les PME qui s'intéressent à l'IA.</p>
+  <p class="lead">Deux hypothèses de travail, que les entretiens de test permettront de vérifier.</p>
   <div class="grid cols-2">
     <div class="card contrast-card">
       <h3>Celles qui commencent</h3>
@@ -110,7 +110,7 @@ ${topbar(!!Store.currentAccount())}
     ${wireframe(`<div class="w-bar dark"></div><div class="w-row"><div class="w-bar" style="flex:1"></div><div class="w-bar" style="flex:1"></div><div class="w-bar" style="flex:1"></div></div><div class="w-grid c3"><div class="w-cell hl"></div><div class="w-cell hl"></div><div class="w-cell"></div></div><div class="w-grid c3"><div class="w-cell"></div><div class="w-cell hl"></div><div class="w-cell hl"></div></div>`, "5. Comparaison des options")}
     ${wireframe(`<div class="w-bar dark"></div><div class="kpi-line"><div class="w-cell hl" style="width:38%"></div><div class="w-cell" style="width:38%"></div></div><div class="w-bar" style="width:85%"></div><div class="w-bar" style="width:70%"></div><div class="w-bar" style="width:80%"></div><div style="flex:1"></div>`, "6. Tableau de bord")}
   </div>
-  <p class="hint" style="text-align:center;margin-top:20px">Prototype en cours de test avec des PME pilotes.</p>
+  <p class="hint" style="text-align:center;margin-top:20px">Prototype prêt à être testé avec des PME pilotes.</p>
 </div></section>
 
 <!-- 5. La démarche -->
@@ -156,7 +156,7 @@ ${topbar(!!Store.currentAccount())}
     </div>
     <div>
       <a href="${mailto}">${VITRINE.contactEmail}</a><br>
-      <a class="btn btn-ghost btn-sm" style="margin-top:8px;color:#C6CEDD;border:1px solid rgba(255,255,255,.2)" href="#/connexion">Accès prototype (bêta)</a>
+      <a class="btn btn-ghost btn-sm" style="margin-top:8px;color:#C6CEDD;border:1px solid rgba(255,255,255,.2)" href="#/connexion">Voir le prototype (bêta)</a>
     </div>
   </div>
 </div></footer>`;

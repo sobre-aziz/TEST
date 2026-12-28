@@ -53,12 +53,15 @@ const FollowupPage = (() => {
       const real = projects.reduce((a, p) => a + (p.expenses || []).filter(e => e.type === "réel").reduce((x, e) => x + (Number(e.amount) || 0), 0), 0);
       const planned = projects.reduce((a, p) => a + (p.expenses || []).filter(e => e.type === "prévisionnel").reduce((x, e) => x + (Number(e.amount) || 0), 0), 0);
 
-      const detailRow = (p) => `<tr>
-        <td><strong>${esc(p.name)}</strong></td>
-        <td>${UI.badge(p.status)}</td>
-        <td>${(p.history || []).length} étape${(p.history || []).length > 1 ? "s" : ""}</td>
-        <td>${esc((p.outcomes || []).filter(o => o.achieved).length)} / ${esc((p.outcomes || []).length)} objectif(s)</td>
-        <td style="text-align:right"><a class="btn btn-ghost btn-sm" href="#/suivi/${p.id}">Ouvrir →</a></td></tr>`;
+      const detailRow = (p) => {
+        const n = (p.outcomes || []).length;
+        return `<tr>
+        <td data-label="Projet"><strong>${esc(p.name)}</strong></td>
+        <td data-label="Statut">${UI.badge(p.status)}</td>
+        <td data-label="Historique">${(p.history || []).length} étape${(p.history || []).length > 1 ? "s" : ""}</td>
+        <td data-label="Objectifs">${(p.outcomes || []).filter(o => o.achieved).length} / ${n} objectif${n > 1 ? "s" : ""}</td>
+        <td data-label=""><a class="btn btn-ghost btn-sm" href="#/suivi/${p.id}">Ouvrir →</a></td></tr>`;
+      };
 
       return AppShell("Suivi et pilotage", "Évolution, dépenses et résultats par projet", "suivi", `
 <div class="content"><div class="container page">

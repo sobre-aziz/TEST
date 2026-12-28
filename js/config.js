@@ -163,6 +163,7 @@ const REFERENTIEL = {
       description: "Accompagnement numérique en deux étapes, d'une valeur de 1 000 à 1 200 € HT, pris en charge à 100 % par la Région et le FEDER jusqu'au 31/12/2026 (reste 150 € HT si déjà bénéficiaire en 2025). Échéance imminente : la gratuité prend fin le 31/12/2026 ; les conditions 2027 ne sont pas encore publiées.",
       statut: "Ouvert — échéance le 31/12/2026",
       resteACharge: "0 € (100 % financé) jusqu'au 31/12/2026 — conditions 2027 à confirmer",
+      expireLe: "2026-12-31",
       verified: true,
       sources: [
         { label: "CCI Hauts-de-France — Booster numérique", url: "https://hautsdefrance.cci.fr/solutions/booster-numerique/" },
@@ -216,3 +217,8 @@ const REFERENTIEL = {
     "Nouveau maillage des Ambassadeurs IA après l'AMI (résultats attendus après le 15 janvier 2027)."
   ]
 };
+
+/* Hooks de test (accessibles aux tests automatisés, inoffensifs en production). */
+if (typeof window !== "undefined") {
+  window.SobreTestReferentiel = REFERENTIEL;
+}

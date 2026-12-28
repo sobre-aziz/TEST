@@ -58,8 +58,9 @@ function select(name, value, scope = document) {
     check(fs.existsSync(path.join(root, "css/styles.css")), "chargement : le fichier CSS existe bien");
     const filesRefs = [...html.matchAll(/<script src="([^"?]+)"/g)].map(m => m[1]);
     check(filesRefs.every(f => fs.existsSync(path.join(root, f))), "chargement : tous les scripts référencés existent");
+    const expectedVersion = fs.readFileSync(path.join(root, "js/app-version.js"), "utf8").match(/APP_VERSION = "([^"]+)"/)[1];
     const versions = [...html.matchAll(/href="[^"]*\?v=([^"]+)"/g)].map(m => m[1]);
-    check(new Set(versions).size === 1 && versions[0] === "2026.12.24-6", "chargement : versions anti-cache cohérentes (scripts + CSS)");
+    check(new Set(versions).size === 1 && versions[0] === expectedVersion, "chargement : versions anti-cache cohérentes (scripts + CSS = " + expectedVersion + ")");
   }
   const heroTxt = window.document.querySelector(".hero h1").textContent;
   check(heroTxt.includes("comprend ses besoins en IA"), "vitrine : promesse exacte affichée");
@@ -67,13 +68,22 @@ function select(name, value, scope = document) {
   check(!window.document.querySelector('.hero a[href="#/inscription"]'), "vitrine : pas de CTA d'inscription dans le héros");
   check(window.document.body.textContent.includes("ne vend aucune prestation"), "vitrine : mention indépendance présente");
   check(window.document.querySelectorAll(".wire").length === 6, "vitrine : 6 wireframes du prototype");
-  check(window.document.body.textContent.includes("Prototype en cours de test avec des PME pilotes"), "vitrine : légende prototype");
+  check(window.document.body.textContent.includes("Prototype prêt à être testé avec des PME pilotes"), "vitrine : légende prototype");
   check(window.document.body.textContent.includes("Entretiens menés :"), "vitrine : compteur d'entretiens");
   check(window.document.body.textContent.includes("version 1 du site"), "vitrine : pied de page statut + version");
   check(!!window.document.querySelector('a[href="#/connexion"].btn-outline'), "vitrine : lien « Voir le prototype — bêta » visible dans le menu");
+  {
+    const css = fs.readFileSync(path.join(root, "css/styles.css"), "utf8");
+    check(!css.includes("border-radius: 999px; font-size: 12px"), "mobile : badge plus en forme de rond (rayon 10 px)");
+    check(css.includes(".tbl td[data-label]::before"), "mobile : règle CSS tables en cartes présente");
+    check(!/\.sidebar \{ width: 100%; height: auto; position: static;\}/.test(css), "mobile : anciennes règles de barre latérale contradictoires retirées");
+    check(css.includes(".main-header .container") && css.includes("60px"), "mobile : en-tête dégagé du bouton ☰");
+  }
   check(window.document.querySelectorAll(".nav-anchor").length >= 5, "vitrine : navigation par ancres complète");
   check(window.document.body.textContent.includes("SNEE"), "vitrine : statut SNEE / Pépite mentionné");
   check(window.document.body.textContent.includes("Telliliaziz5@gmail.com"), "vitrine : adresse e-mail réelle affichée");
+  check(window.document.body.textContent.includes("Prototype prêt à être testé avec des PME pilotes"), "vitrine : honnêteté — prototype prêt à être testé");
+  check(window.document.body.textContent.includes("hypothèses de travail"), "vitrine : honnêteté — constat présenté comme hypothèses");
   check(!!window.document.querySelector('.hero a[href^="mailto:Telliliaziz5@gmail.com"]'), "vitrine : bouton Discuter du projet vers la vraie adresse");
 
   // 2. Inscription
@@ -241,6 +251,10 @@ function select(name, value, scope = document) {
   go("#/mes-projets/comparer");
   await lsleep(30);
   check(window.document.body.textContent.includes("Assistant IA pour le service client"), "comparaison démo : projets visibles");
+  go("#/mes-projets");
+  await lsleep(30);
+  const tds = window.document.querySelectorAll(".tbl td");
+  check(tds.length === 0 || [...tds].every(td => td.hasAttribute("data-label")), "mobile : toutes les cellules de tableaux portent un data-label (mode cartes)");
   // régression : page Orientation rendue DANS l'application (connecté au compte démo)
   go("#/orientation");
   await lsleep(30);
@@ -273,6 +287,12 @@ function select(name, value, scope = document) {
   check(window.document.body.textContent.includes("6 000 € HT"), "référentiel : Diag Data IA — reste à charge sourcé");
   check(window.document.body.textContent.includes("20 000 à 200 000"), "référentiel : Corse — montants corrigés de la v1");
   check(window.document.body.textContent.includes("échéance le 31/12/2026"), "référentiel : échéance Booster Hauts-de-France visible");
+  const devHdF = window.SobreTestReferentiel.devices.find(d => d.expireLe);
+  check(!!devHdF, "référentiel : fiche Hauts-de-France dotée d'une date d'expiration");
+  const avant = window.SobreTestEffDevice(devHdF, new Date("2026-12-25T10:00:00"));
+  const apres = window.SobreTestEffDevice(devHdF, new Date("2027-01-02T10:00:00"));
+  check(avant.statut.includes("Ouvert") && !avant.resteACharge.includes("Conditions 2027 à confirmer"), "référentiel HdF : « Ouvert » avant le 31/12/2026");
+  check(apres.statut === "Conditions 2027 à confirmer" && apres.resteACharge === "Conditions 2027 à confirmer", "référentiel HdF : « Conditions 2027 à confirmer » après le 31/12/2026 (plus jamais « Ouvert » ni « 0 € »)");
   check(window.document.body.textContent.includes("taux à confirmer"), "référentiel : Grand Est marqué « à confirmer » (honnêteté)");
   check(!!window.document.querySelector('a[href*="grandest.fr"]') && !!window.document.querySelector('a[href*="paysdelaloire.fr"]'), "référentiel : sources officielles liées (liens externes)");
   const fic = window.document.querySelector('[data-device][data-detail], [data-detail]');

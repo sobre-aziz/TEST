@@ -1,7 +1,16 @@
 "use strict";
 
 const OrientationPage = (() => {
-  const CATALOG = ORIENTATION_CATALOG;
+  /* Statut effectif d'un dispositif selon la date : après `expireLe`, la fiche
+     affiche « Conditions 2027 à confirmer » — plus jamais « Ouvert » ni « 0 € ». */
+  const effDevice = (d, now = new Date()) => {
+    if (!d || !d.expireLe) return d;
+    const expired = now.getTime() > new Date(d.expireLe + "T23:59:59").getTime();
+    return expired
+      ? { ...d, statut: "Conditions 2027 à confirmer", resteACharge: "Conditions 2027 à confirmer", verified: false }
+      : d;
+  };
+  if (typeof window !== "undefined") window.SobreTestEffDevice = effDevice;  const CATALOG = ORIENTATION_CATALOG;
   const DISCLAIMER = ORIENTATION_DISCLAIMER;
   const FICTION = ORIENTATION_FICTION;
 
@@ -20,7 +29,6 @@ const OrientationPage = (() => {
           <button class="btn btn-outline btn-sm" data-detail="${ci}:${ii}">Voir la fiche</button>
         </div>`).join("");
 
-      /* Dispositifs publics réels, issus du référentiel vérifié (js/config.js → REFERENTIEL). */
       const deviceCard = (d, di) => `
         <div class="card" ${d.verified ? 'style="border-top:3px solid var(--accent-strong)"' : 'style="border-top:3px solid #E0C97F"'}>
           <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
@@ -59,7 +67,7 @@ const OrientationPage = (() => {
     <h2 style="font-size:21px;margin:0 0 4px">Dispositifs publics d'accompagnement — vérifiés</h2>
     <p class="hint" style="margin:0 0 6px">Référentiel Sobre ${esc(REFERENTIEL.version)}, mise à jour du ${esc(REFERENTIEL.miseAJour)} — charte qualité : ${esc(REFERENTIEL.charte)}.</p>
     <p class="hint" style="margin:0 0 16px">Contrairement aux catégories ci-dessus (exemples fictifs), les dispositifs ci-dessous sont réels et sourcés : chaque fiche renvoie aux pages officielles correspondantes.</p>
-    <div class="grid cols-2">${REFERENTIEL.devices.map(deviceCard).join("")}</div>
+    <div class="grid cols-2">${REFERENTIEL.devices.map((d, i) => deviceCard(effDevice(d), i)).join("")}</div>
     <details style="margin-top:16px">
       <summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--ink-soft)">Points non tranchés à ce jour</summary>
       <ul style="color:var(--ink-soft);font-size:14px">${REFERENTIEL.ouvertes.map(o => `<li style="margin-bottom:6px">${esc(o)}</li>`).join("")}</ul>
@@ -85,7 +93,7 @@ const OrientationPage = (() => {
     after() {
       document.querySelectorAll("[data-device]").forEach(btn => {
         btn.onclick = () => {
-          const d = REFERENTIEL.devices[Number(btn.dataset.device)];
+          const d = effDevice(REFERENTIEL.devices[Number(btn.dataset.device)]);
           const row = (label, val) => `<div style="margin-bottom:12px"><div class="hint" style="margin-bottom:2px">${label}</div><div>${val || "—"}</div></div>`;
           const back = UI.modal(`
             <h2>${esc(d.name)}</h2>

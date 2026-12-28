@@ -103,11 +103,11 @@ const DashboardPage = (() => {
             ? UI.empty({ icon: "▦", title: "Aucun projet pour le moment", text: "Créez votre premier projet IA pour commencer à structurer votre démarche.", actionHtml: `<a class="btn btn-accent btn-sm" href="#/mes-projets">Ajouter un projet</a>` })
             : `<table class="tbl"><thead><tr><th>Projet</th><th>Statut</th><th>Priorité</th><th>Budget</th><th></th></tr></thead><tbody>
                 ${recent.map(({ p }) => `<tr>
-                  <td><strong>${esc(p.name)}</strong><div class="hint">${esc(p.service || "")}</div></td>
-                  <td>${UI.badge(p.status)}</td>
-                  <td>${UI.priorityMark(p.priority)}</td>
-                  <td>${fmtEUR(p.budget)}</td>
-                  <td style="text-align:right"><a class="btn btn-ghost btn-sm" href="#/suivi/${p.id}">Suivre →</a></td>
+                  <td data-label="Projet"><strong>${esc(p.name)}</strong><div class="hint">${esc(p.service || "")}</div></td>
+                  <td data-label="Statut">${UI.badge(p.status)}</td>
+                  <td data-label="Priorité">${UI.priorityMark(p.priority)}</td>
+                  <td data-label="Budget">${fmtEUR(p.budget)}</td>
+                  <td data-label=""><a class="btn btn-ghost btn-sm" href="#/suivi/${p.id}">Suivre →</a></td>
                 </tr>`).join("")}
               </tbody></table>`}
     </div>
