@@ -38,7 +38,7 @@ const Store = (() => {
       usesAI: "Oui",
       tools: ["ChatGPT ou assistants IA", "Automatisation", "Analyse de données"],
       blockers: ["Manque de temps", "Difficulté à prioriser les projets"],
-      hasProjects: "Plusieurs projets",
+      hasProjects: "Oui, plusieurs",
       budget: "Entre 15 000 et 50 000 €"
     }
   };
@@ -124,12 +124,27 @@ const Store = (() => {
 /* pour les données déjà enregistrées chez les utilisateurs de la     */
 /* bêta).                                                              */
 /* ------------------------------------------------------------------ */
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const K_SCHEMA = "sobre.schema.v1";
 function migrate() {
   const current = read(K_SCHEMA, 0);
   if (current >= SCHEMA_VERSION) return;
-  /* v0 -> v1 : rien à transformer, pose simplement le marqueur. */
+  /* v1 -> v2 : libellés de la question « Avez-vous des projets IA identifiés ? »
+     (« Oui » -> « Oui, un seul », « Plusieurs projets » -> « Oui, plusieurs »). */
+  const accounts = read(K_ACCOUNTS, []);
+  let changed = false;
+  const remap = (v) => v === "Oui" ? "Oui, un seul" : v === "Plusieurs projets" ? "Oui, plusieurs" : v;
+  for (const acc of accounts) {
+    if (acc.diagnostic && acc.diagnostic.hasProjects) {
+      const nv = remap(acc.diagnostic.hasProjects);
+      if (nv !== acc.diagnostic.hasProjects) { acc.diagnostic.hasProjects = nv; changed = true; }
+    }
+    if (acc.diagnostic && acc.diagnostic.answers && acc.diagnostic.answers.hasProjects) {
+      const nv2 = remap(acc.diagnostic.answers.hasProjects);
+      if (nv2 !== acc.diagnostic.answers.hasProjects) { acc.diagnostic.answers.hasProjects = nv2; changed = true; }
+    }
+  }
+  if (changed) write(K_ACCOUNTS, accounts);
   write(K_SCHEMA, SCHEMA_VERSION);
 }
   return {

@@ -34,7 +34,7 @@ function AppShell(title, subtitle, active, contentHtml, opts = {}) {
   <div class="main" id="main-content">
     <a class="skip-link" href="#main-content" onclick="document.getElementById('main-content').scrollIntoView();return false;">Aller au contenu</a>
     <header class="main-header"><div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:16px">
-      <div><h1>${esc(title)}</h1><div class="sub">${subtitle}</div></div>
+      <div><h1>${esc(title)}<span class="beta-tag">Bêta</span></h1><div class="sub">${subtitle}</div></div>
       <div class="hint" style="text-align:right">Bêta Sobre<br>Données enregistrées dans ce navigateur uniquement.</div>
     </div></header>
     ${breadcrumb ? `<div class="content" style="padding:14px 0 0"><div class="container">${breadcrumb}</div></div>` : ""}

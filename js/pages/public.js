@@ -20,13 +20,14 @@ const PublicPage = (() => {
   <a href="#/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)">
     <span style="font-weight:700;letter-spacing:.14em;font-size:17px">Sobre</span>
   </a>
-  <nav style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+  <button class="vitrine-burger" id="vitrine-burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="vitrine-nav">☰ Menu</button>
+  <nav id="vitrine-nav">
     <a class="nav-anchor" href="#" data-target="constat">Le constat</a>
     <a class="nav-anchor" href="#" data-target="methode">La méthode</a>
     <a class="nav-anchor" href="#" data-target="prototype">Le prototype</a>
     <a class="nav-anchor" href="#" data-target="demarche">La démarche</a>
     <a class="nav-anchor" href="#" data-target="contact">Contact</a>
-    <a class="btn btn-outline btn-sm" href="#/connexion">Voir le prototype — bêta</a>
+    <a class="btn btn-outline btn-sm" href="#/connexion">Voir le prototype (bêta)</a>
     <a class="btn btn-primary btn-sm" href="mailto:${VITRINE.contactEmail}">Discuter du projet</a>
   </nav>
 </div></header>`;
@@ -56,7 +57,7 @@ ${topbar(!!Store.currentAccount())}
 <!-- 2. Le constat -->
 <section class="section alt" id="constat"><div class="container">
   <h2>Le constat</h2>
-  <p class="lead">Deux situations reviennent systématiquement chez les PME qui s'intéressent à l'IA.</p>
+  <p class="lead">Deux hypothèses de travail, que les entretiens de test permettront de vérifier.</p>
   <div class="grid cols-2">
     <div class="card contrast-card">
       <h3>Celles qui commencent</h3>
@@ -110,7 +111,7 @@ ${topbar(!!Store.currentAccount())}
     ${wireframe(`<div class="w-bar dark"></div><div class="w-row"><div class="w-bar" style="flex:1"></div><div class="w-bar" style="flex:1"></div><div class="w-bar" style="flex:1"></div></div><div class="w-grid c3"><div class="w-cell hl"></div><div class="w-cell hl"></div><div class="w-cell"></div></div><div class="w-grid c3"><div class="w-cell"></div><div class="w-cell hl"></div><div class="w-cell hl"></div></div>`, "5. Comparaison des options")}
     ${wireframe(`<div class="w-bar dark"></div><div class="kpi-line"><div class="w-cell hl" style="width:38%"></div><div class="w-cell" style="width:38%"></div></div><div class="w-bar" style="width:85%"></div><div class="w-bar" style="width:70%"></div><div class="w-bar" style="width:80%"></div><div style="flex:1"></div>`, "6. Tableau de bord")}
   </div>
-  <p class="hint" style="text-align:center;margin-top:20px">Prototype en cours de test avec des PME pilotes.</p>
+  <p class="hint" style="text-align:center;margin-top:20px">Prototype prêt à être testé avec des PME pilotes.</p>
 </div></section>
 
 <!-- 5. La démarche -->
@@ -156,10 +157,25 @@ ${topbar(!!Store.currentAccount())}
     </div>
     <div>
       <a href="${mailto}">${VITRINE.contactEmail}</a><br>
-      <a class="btn btn-ghost btn-sm" style="margin-top:8px;color:#C6CEDD;border:1px solid rgba(255,255,255,.2)" href="#/connexion">Accès prototype (bêta)</a>
+      <a class="btn btn-ghost btn-sm" style="margin-top:8px;color:#C6CEDD;border:1px solid rgba(255,255,255,.2)" href="#/connexion">Voir le prototype (bêta)</a>
     </div>
   </div>
 </div></footer>`;
+    },
+
+    bindMenu() {
+      /* Menu vitrine mobile : burger accessible au clavier.
+         Fermeture après un clic sur un lien, ou avec la touche Échap. */
+      const burger = document.getElementById("vitrine-burger");
+      const nav = document.getElementById("vitrine-nav");
+      if (!burger || !nav) return;
+      const close = () => { nav.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); };
+      burger.onclick = () => {
+        const open = nav.classList.toggle("open");
+        burger.setAttribute("aria-expanded", String(open));
+      };
+      nav.querySelectorAll("a").forEach(a => a.addEventListener("click", close));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
     },
 
     landingAfter() {
@@ -169,7 +185,7 @@ ${topbar(!!Store.currentAccount())}
       links.forEach(a => a.addEventListener("click", (e) => {
         e.preventDefault();
         const target = document.getElementById(a.dataset.target);
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (target && typeof target.scrollIntoView === "function") target.scrollIntoView({ behavior: "smooth", block: "start" });
       }));
       const sections = links.map(a => document.getElementById(a.dataset.target)).filter(Boolean);
       const setActive = () => {
@@ -184,6 +200,7 @@ ${topbar(!!Store.currentAccount())}
       window.__sobreScrollSpy = setActive;
       window.addEventListener("scroll", setActive, { passive: true });
       setActive();
+      this.bindMenu();
     },
 
     legalPage(title, bodyHtml) {

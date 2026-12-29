@@ -18,3 +18,7 @@ jobs:
         run: npm run check
       - name: Tests de fumée (parcours complet simulé)
         run: npm test
+      - name: Débordement horizontal en navigateur réel (375 px / 1280 px)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:overflow

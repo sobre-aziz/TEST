@@ -125,7 +125,7 @@ input.invalid, select.invalid, textarea.invalid { border-color: var(--danger); }
 
 /* ---------- Badges ---------- */
 .badge {
-  display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; max-width: 100%; white-space: normal; text-align: left;
 }
 .badge.idea { background: #EEF1F6; color: #4A5568; }
 .badge.study { background: #E9F0FA; color: #3D5A80; }
@@ -225,11 +225,6 @@ footer.site .cols { display: flex; gap: 48px; flex-wrap: wrap; justify-content: 
   .grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 860px) {
-  .app-shell { flex-direction: column; }
-  .sidebar { width: 100%; height: auto; position: static; }
-  .sidebar nav { flex-direction: row; overflow-x: auto; padding: 4px 10px 10px; }
-  .sidebar nav a { white-space: nowrap; }
-  .sidebar .side-footer { border-top: none; padding: 0 20px 14px; }
   .grid.cols-2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
@@ -336,5 +331,77 @@ select:focus-visible, textarea:focus-visible, .choice:focus-within {
   .sidebar.open { transform: translateX(0); box-shadow: 0 0 0 100vmax rgba(20, 30, 45, .35); }
   .sidebar-overlay.show { display: block; position: fixed; inset: 0; background: transparent; z-index: 65; }
   .main { width: 100%; }
-  .main-header .container { padding-top: 52px; }
 }
+
+
+/* ---------- Mobile (375 px) : en-tête application aligné ---------- */
+@media (max-width: 960px) {
+  .main-header { padding-left: 0; }
+  .main-header .container {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 14px 12px 60px; min-height: 44px;
+  }
+  .main-header h1 { font-size: 16px; }
+  .main-header .sub { font-size: 12px; }
+  .main-header .hint { display: none; }
+  .beta-tag {
+    display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent-strong);
+    font-size: 11px; font-weight: 700; letter-spacing: .03em; vertical-align: middle;
+  }
+}
+@media (min-width: 961px) {
+  .beta-tag { display: none; }
+}
+
+/* ---------- Mobile (375 px) : menu vitrine en burger ---------- */
+#vitrine-nav { display: flex; gap: 6px; align-items: center; }
+
+.vitrine-burger {
+  display: none; background: var(--night); color: #fff; border: none; border-radius: 10px;
+  padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; align-items: center; gap: 6px;
+}
+@media (max-width: 640px) {
+  .topbar { position: relative; }
+  .topbar .inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 20px; }
+  .vitrine-burger { display: inline-flex; }
+  #vitrine-nav { display: none; }
+  #vitrine-nav.open {
+    display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 40;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+    box-shadow: var(--shadow); padding: 10px 14px;
+  }
+  #vitrine-nav .btn { width: 100%; justify-content: center; }
+}
+
+/* ---------- Mobile (375 px) : tables en cartes (pas de défilement horizontal) ---------- */
+.tbl { max-width: 100%; }
+@media (max-width: 640px) {
+  .tbl, .tbl tbody, .tbl tr, .tbl td, .tbl th { display: block; width: 100%; box-sizing: border-box; }
+  .tbl thead { display: none; }
+  .tbl tr {
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+    margin-bottom: 10px; padding: 6px 12px;
+  }
+  .tbl td {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 7px 0; border-bottom: 1px dashed var(--line); text-align: right;
+  }
+  .tbl td:last-child { border-bottom: none; }
+  .tbl td[data-label]::before {
+    content: attr(data-label); flex-shrink: 0; text-align: left;
+    font-size: 12px; font-weight: 600; color: var(--ink-muted);
+  }
+  .tbl td[data-label] > * { text-align: right; }
+  .tbl td:empty { display: none; }
+  .tbl td .hint { display: none; }
+  .tbl td .btn { margin: 2px 0; }
+  .tbl td[data-label="Actions"] { flex-wrap: wrap; justify-content: flex-end; }
+}
+@media (min-width: 641px) {
+  .tbl td[data-label="Actions"] { white-space: nowrap; }
+}
+/* Images et contenus : jamais plus larges que l'écran */
+img { max-width: 100%; }
+.content, .card { min-width: 0; }
