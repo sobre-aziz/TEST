@@ -50,7 +50,11 @@ async function overflowAt(page, label, hash) {
   const browser = await chromium.launch();
   const viewports = [{ w: 375, h: 700 }, { w: 1280, h: 900 }];
   const pages = [
-    "Vitrine (accueil)", "#/connexion", "#/inscription", "#/orientation", "#/mentions-legales"
+    ["Vitrine (accueil)", ""],
+    ["Connexion", "#/connexion"],
+    ["Inscription", "#/inscription"],
+    ["Orientation (publique)", "#/orientation"],
+    ["Mentions légales", "#/mentions-legales"]
   ];
 
   for (const vp of viewports) {

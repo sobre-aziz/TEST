@@ -21,7 +21,7 @@ const PublicPage = (() => {
     <span style="font-weight:700;letter-spacing:.14em;font-size:17px">Sobre</span>
   </a>
   <button class="vitrine-burger" id="vitrine-burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="vitrine-nav">☰ Menu</button>
-  <nav id="vitrine-nav" style="display:flex;gap:6px;align-items:center;">
+  <nav id="vitrine-nav">
     <a class="nav-anchor" href="#" data-target="constat">Le constat</a>
     <a class="nav-anchor" href="#" data-target="methode">La méthode</a>
     <a class="nav-anchor" href="#" data-target="prototype">Le prototype</a>
@@ -185,7 +185,7 @@ ${topbar(!!Store.currentAccount())}
       links.forEach(a => a.addEventListener("click", (e) => {
         e.preventDefault();
         const target = document.getElementById(a.dataset.target);
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (target && typeof target.scrollIntoView === "function") target.scrollIntoView({ behavior: "smooth", block: "start" });
       }));
       const sections = links.map(a => document.getElementById(a.dataset.target)).filter(Boolean);
       const setActive = () => {

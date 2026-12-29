@@ -355,6 +355,8 @@ select:focus-visible, textarea:focus-visible, .choice:focus-within {
 }
 
 /* ---------- Mobile (375 px) : menu vitrine en burger ---------- */
+#vitrine-nav { display: flex; gap: 6px; align-items: center; }
+
 .vitrine-burger {
   display: none; background: var(--night); color: #fff; border: none; border-radius: 10px;
   padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; align-items: center; gap: 6px;
