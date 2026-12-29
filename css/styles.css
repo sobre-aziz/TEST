@@ -363,7 +363,7 @@ select:focus-visible, textarea:focus-visible, .choice:focus-within {
 }
 @media (max-width: 640px) {
   .topbar { position: relative; }
-  .topbar .inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
+  .topbar .inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 20px; }
   .vitrine-burger { display: inline-flex; }
   #vitrine-nav { display: none; }
   #vitrine-nav.open {

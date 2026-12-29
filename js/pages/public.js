@@ -27,7 +27,7 @@ const PublicPage = (() => {
     <a class="nav-anchor" href="#" data-target="prototype">Le prototype</a>
     <a class="nav-anchor" href="#" data-target="demarche">La démarche</a>
     <a class="nav-anchor" href="#" data-target="contact">Contact</a>
-    <a class="btn btn-outline btn-sm" href="#/connexion">Voir le prototype — bêta</a>
+    <a class="btn btn-outline btn-sm" href="#/connexion">Voir le prototype (bêta)</a>
     <a class="btn btn-primary btn-sm" href="mailto:${VITRINE.contactEmail}">Discuter du projet</a>
   </nav>
 </div></header>`;
